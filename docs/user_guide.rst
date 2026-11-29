@@ -44,6 +44,8 @@ The indent to use for attachments.
 
 Accepted values: any positive integer.
 
+*This option is only applicable for the pytest-html report. *
+
 .. confval:: extras_issue_link_pattern
 
    TYPE: ``str``
@@ -66,7 +68,7 @@ The pattern for the test-case links. Example: ``https://tms.com/tests/{}``
 
    DEFAULT VALUE: ``all``
 
-The type of links to display in the **Links** columns of the pytest report.
+The type of links to display in the **Links** column of the pytest HTML report.
 
 Accepted values:
 
@@ -80,6 +82,8 @@ Accepted values:
 
 * ``none``: Display no links
 
+*This option is only applicable for the pytest-html report. *
+
 .. confval:: extras_title
 
    TYPE: ``str``
@@ -87,6 +91,8 @@ Accepted values:
    DEFAULT VALUE: ``"Test Report"``
 
 The test report title
+
+*This option is only applicable for the pytest-html report. *
 
 .. confval:: extras_exception_verbosity
 
@@ -101,6 +107,8 @@ Accepted values:
 * ``short``: Display the exception(s) type(s).
 
 * ``long``: Display the exception(s) type(s) and value(s).
+
+*This option is only applicable for the pytest-html report. *
 
 API
 ===
@@ -275,7 +283,7 @@ Sample ``pytest.ini`` file
   extras_issue_link_pattern = http://bugtracker.com/{}
   extras_tms_link_pattern = http://tms.com/tests/{}
   extras_links_column = all
-  extras_exception_verbosity = short
+  extras_exception_verbosity = long
   extras_title = My awesome test report
 
 Sample code
