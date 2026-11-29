@@ -1,6 +1,6 @@
 # pytest-report-extras
 
-Pytest plugin to enhance **pytest-html** and **allure** reports with step comments, screenshots, videos, webpage sources and attachments of XML, JSON and YAML documents.
+Pytest plugin to enhance **pytest-html** and **allure** reports by adding steps containing comments, screenshots, videos, webpage sources and attachments of XML, JSON, YAML and CSV documents.
 
 ![](https://img.shields.io/badge/license-MIT%202.0-blue.svg)
 
