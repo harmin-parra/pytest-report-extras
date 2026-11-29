@@ -3,6 +3,20 @@ Changelog
 =========
 
 
+1.3.9
+=====
+
+Improvement
+-----------
+
+- Addition of ``extras_exception_verbosity`` option to set the verbosity level to display exception data.
+
+Change
+------
+
+- Support for the ``--self-contained-html`` option has been fully removed.
+
+
 1.3.8
 =====
 

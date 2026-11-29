@@ -2,8 +2,7 @@ import os
 import pathlib
 import pytest
 import textwrap
-from typing import Optional
-from _pytest.outcomes import Failed, Skipped, XFailed
+from typing import Literal, Optional
 from . import utils
 from .link import Link
 from .status import Status
@@ -17,7 +16,8 @@ def get_header_rows(
     call: pytest.CallInfo,
     report: pytest.TestReport,
     links: list[Link],
-    status: Status
+    status: Status,
+    verbosity: Literal['short', 'long'] = 'long'
 ) -> str:
     """
     Decorates and appends the test description and execution exception trace, if any, to the report extras.
@@ -28,12 +28,13 @@ def get_header_rows(
         report (pytest.TestReport): The test report.
         links (list[Link]): The links to add to the header.
         status (Status): The test execution status.
+        verbosity (str): The verbosity level for exception data.
     """
     return (
         get_status_row(call, report, status) +
         get_description_row(item) +
         get_parameters_row(item) +
-        get_exception_row(call, report) +
+        get_exception_row(call, report, verbosity) +
         get_links_row(links)
     )
 
@@ -100,11 +101,16 @@ def get_parameters_row(item: pytest.Item) -> str:
     return row
 
 
-def get_exception_row(call: pytest.CallInfo, report: pytest.TestReport) -> str:
+def get_exception_row(
+    call: pytest.CallInfo,
+    report: pytest.TestReport,
+    verbosity: Literal['short', 'long'] = 'long'
+) -> str:
     """ HTML table row for the test execution exception(s). """
     row = ""
-    exception1 = decorate_exception(call.excinfo)
-    exception2 = decorate_exception(getattr(report, "softexcinfo", None))
+    exception1 = decorate_exception(call.excinfo, verbosity)
+    exception2 = decorate_exception(getattr(report, "softexcinfo", None), verbosity)
+
     if exception1 != '' or exception2 != '':
         row = (
             '</tr>'
@@ -144,7 +150,6 @@ def get_step_row(
     multimedia: str,
     source: str,
     attachment,
-    single_page: bool,
     clazz_visibility_row: Optional[str] = None,
     clazz_color: Optional[str] = None
 ) -> str:
@@ -156,7 +161,6 @@ def get_step_row(
         multimedia (str): The image, video or audio anchor element.
         source (str): The page source anchor element.
         attachment (Attachment): The attachment.
-        single_page (bool): Whether to generate the HTML report in a single page.
         clazz_visibility_row (str): The CSS class to apply to the comment table row (<tr> tag).
         clazz_color (str): The CSS class to apply to the comment table cell (<td> tag).
 
@@ -173,15 +177,15 @@ def get_step_row(
         comment = decorate_comment(comment, clazz_comment)
         if attachment is not None and attachment.mime is not None:
             if attachment.mime.startswith("image/svg"):
-                multimedia = decorate_image_svg(multimedia, attachment.body, single_page)
+                multimedia = decorate_image_svg(multimedia, attachment.body)
             elif attachment.mime.startswith("video/"):
                 multimedia = decorate_video(multimedia, attachment.mime)
             elif attachment.mime.startswith("audio/"):
                 multimedia = decorate_audio(multimedia, attachment.mime)
             else:  # Assuming mime = "image/*
-                multimedia = decorate_image(multimedia, single_page)
+                multimedia = decorate_image(multimedia)
         else:  # Multimedia with attachment = None are considered as images
-            multimedia = decorate_image(multimedia, single_page)
+            multimedia = decorate_image(multimedia)
         if source is not None:
             source = decorate_page_source(source)
             return (
@@ -221,7 +225,11 @@ def get_reason_msg(
     # Gather exception message
     if (
         call.excinfo is not None and
-        call.excinfo.type in (Failed, XFailed, Skipped) and
+        call.excinfo.type in (
+            pytest.fail.Exception,
+            pytest.xfail.Exception,
+            pytest.skip.Exception
+        ) and
         hasattr(call.excinfo.value, "msg")
     ):
         reason2 = utils.escape_html(call.excinfo.value.msg)
@@ -252,17 +260,21 @@ def decorate_parameters(parameters: Optional[dict]) -> str:
     return content
 
 
-def decorate_exception(excinfo: Optional[pytest.ExceptionInfo]) -> str:
+def decorate_exception(excinfo: Optional[pytest.ExceptionInfo], verbosity: Literal['short', 'long']) -> str:
     """  Applies a CSS style to the test execution exception. """
     content = ""
     # Get runtime exceptions in failed tests
     if (
         excinfo is not None and
-        excinfo.type not in (Failed, XFailed, Skipped)
+        excinfo.type not in (
+            pytest.fail.Exception,
+            pytest.xfail.Exception,
+            pytest.skip.Exception
+        )
     ):
         _type = excinfo.typename
         _value = excinfo.value
-        if len(str(_value)) > 0:
+        if verbosity == "long" and len(str(_value)) > 0:
             content = content + (
                 f'<pre class="extras_header_block">{utils.escape_html(_type)}</pre><br>'
                 f'<pre class="extras_header_block">{utils.escape_html(_value)}</pre>'
@@ -277,7 +289,7 @@ def decorate_links(links: list[Link]) -> str:
     """ Applies CSS style to a list of links """
     anchors = []
     for link in links:
-        anchors.append(f'<a href="{link.url}" target="_blank" rel="noopener noreferrer">{link.icon} {link.name}</a>')
+        anchors.append(f'<a href="{link.url}" target="_blank" rel="noopener noreferrer">{link.icon} {link.text}</a>')
     return " , ".join(anchors)
 
 
@@ -297,12 +309,9 @@ def decorate_comment(comment, clazz) -> str:
     return f'<span class="{clazz}">{comment}</span>'
 
 
-def decorate_image(uri: Optional[str], single_page: bool) -> str:
+def decorate_image(uri: Optional[str]) -> str:
     """ Applies CSS class to an image anchor element. """
-    if single_page:
-        return decorate_image_from_base64(uri)
-    else:
-        return decorate_image_from_file(uri)
+    return decorate_image_from_file(uri)
 
 
 def decorate_image_from_file(uri: Optional[str]) -> str:
@@ -319,14 +328,11 @@ def decorate_image_from_base64(uri: Optional[str]) -> str:
     return f'<img src ="{uri}" class="{clazz}">'
 
 
-def decorate_image_svg(uri: Optional[str], inner_html: Optional[str], single_page) -> str:
+def decorate_image_svg(uri: Optional[str], inner_html: Optional[str]) -> str:
     """ Applies CSS class to an SVG element. """
     if uri in (None, '') or inner_html in (None, ''):
         return ""
-    if single_page:
-        return inner_html
-    else:
-        return f'<a href="{uri}" target="_blank" rel="noopener noreferrer">{inner_html}</a>'
+    return f'<a href="{uri}" target="_blank" rel="noopener noreferrer">{inner_html}</a>'
 
 
 def decorate_page_source(filename: Optional[str]) -> str:

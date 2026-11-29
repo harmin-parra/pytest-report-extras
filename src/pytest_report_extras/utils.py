@@ -8,7 +8,6 @@ import shutil
 import sys
 import uuid
 from typing import Literal, Optional
-from .link import Link
 
 
 error_screenshot = None
@@ -17,12 +16,20 @@ error_screenshot = None
 #
 # Auxiliary functions
 #
-def check_options(htmlpath: Optional[str], allurepath: Optional[str]) -> None:
+def check_options(htmlpath: Optional[str], allurepath: Optional[str], singlepage: Optional[bool]) -> None:
     """ Verifies if the --html or --alluredir option has been set. """
     if htmlpath is None and allurepath is None:
-        message = ("\nIt appears you are using the pytest-report-extras plugin.\n"
-                   "This requires either the pytest-html or allure-pytest plugin to generate reports.\n"
-                   "Please ensure you provide the --html or --alluredir option when running pytest.\n")
+        message = (
+            "\nIt appears you are using the pytest-report-extras plugin.\n"
+            "This requires either the pytest-html or allure-pytest plugin to generate reports.\n"
+            "Please ensure you provide the --html or --alluredir option when running pytest.\n"
+        )
+        print(message, file=sys.stderr)
+    if singlepage:
+        message = (
+            "\nThe pytest-html --self-contained-html option is not supported by pytest-report-extras.\n"
+            "This option will be ignored.\n"
+        )
         print(message, file=sys.stderr)
 
 
@@ -44,7 +51,7 @@ def check_lists_length(report: pytest.TestReport, fx_extras) -> bool:
         return True
 
 
-def create_assets(htmlpath: Optional[str], single_page: bool) -> None:
+def create_assets(htmlpath: Optional[str]) -> None:
     """ Recreate report sub-folders. """
     global error_screenshot
     if htmlpath is None:
@@ -57,16 +64,6 @@ def create_assets(htmlpath: Optional[str], single_page: bool) -> None:
         # Get error image file
         resources_path = pathlib.Path(__file__).parent.joinpath("resources")
         error_img = pathlib.Path(resources_path, "error.png")
-        if single_page:
-            try:
-                f = open(error_img, 'rb')
-                data = f.read()
-                f.close()
-                error_screenshot = f"data:image/png;base64,{base64.b64encode(data).decode()}"
-            except Exception:
-                pass
-            finally:
-                return
         # Create other folders
         for subfolder in ("images", "sources", "videos", "audio"):
             shutil.rmtree(f"{folder}{subfolder}", ignore_errors=True)
@@ -380,106 +377,6 @@ def copy_file_and_get_link(
     except OSError as error:
         log_error(None, f"Error copying file '{filepath}' into '{folder}' folder:", error)
         raise
-
-
-#
-# Marker functions
-#
-def get_marker_links(
-    item: pytest.Item,
-    link_type: Literal["issue", "tms", "link"],
-    fx_link_pattern: Optional[str] = None
-) -> list[Link]:
-    """
-    Returns the urls and labels, as a list of tuples, of the links of a given marker.
-
-    Args:
-        item (pytest.Item): The test item.
-        link_type: The marker.
-        fx_link_pattern: The link pattern of the marker's url.
-    """
-    if fx_link_pattern is None and link_type in ("issue", "tms"):
-        return []
-    links = []
-    if link_type == "link":
-        for marker in item.iter_markers(name=link_type):
-            url = marker.args[0] if len(marker.args) > 0 else None
-            name = marker.args[1] if len(marker.args) > 1 else None
-            icon = marker.args[2] if len(marker.args) > 2 else None
-            url = marker.kwargs.get("url", url)
-            name = marker.kwargs.get("name", name)
-            icon = marker.kwargs.get("icon", icon)
-            if url not in (None, ''):
-                name = url if name is None else name
-                links.append(Link(url, name, link_type, icon))
-    else:
-        for marker in item.iter_markers(name=link_type):
-            keys = marker.args[0] if len(marker.args) > 0 else ""
-            keys = marker.kwargs.get("keys", keys)
-            keys = keys.replace(' ', '').split(',') if len(keys) > 0 else []
-            icon = marker.args[1] if len(marker.args) > 1 else None
-            icon = marker.kwargs.get("icon", icon)
-            for key in keys:
-                if key not in (None, ''):
-                    links.append(Link(fx_link_pattern.replace("{}", key), key, link_type, icon))
-
-    return links
-
-
-def get_all_markers_links(
-    item: pytest.Item,
-    fx_issue_link_pattern: Optional[str],
-    fx_tms_link_pattern: Optional[str]
-) -> list[Link]:
-    """
-    Returns the urls and labels, as a list of tuples, of the links of all markers.
-
-    Args:
-        item (pytest.Item): The test item.
-        fx_issue_link_pattern: The link pattern for the "issues" marker.
-        fx_tms_link_pattern: The link pattern for the "tms" marker.
-    """
-    links1 = get_marker_links(item, "issue", fx_issue_link_pattern)
-    links2 = get_marker_links(item, "tms", fx_tms_link_pattern)
-    links3 = get_marker_links(item, "link")
-    return links1 + links2 + links3
-
-
-def add_links(
-    item: pytest.Item,
-    extras,
-    links: list[Link],
-    fx_html: Optional[str],
-    fx_allure: Optional[str],
-    fx_links_column: Literal["all", "link", "issue", "tms", "none"] = "all"
-) -> None:
-    """
-    Add links to the report.
-
-    Args:
-        item (pytest.Item): The test item.
-        extras (List[pytest_html.extras.extra]): The test extras.
-        links (List[tuple[str, str]]: The links to add.
-        fx_html (str): The report_html fixture.
-        fx_allure (str): The report_allure fixture.
-        fx_links_column (str): The links_column fixture.
-    """
-    pytest_html = item.config.pluginmanager.getplugin("html")
-    for link in links:
-        if fx_html is not None and pytest_html is not None:
-            if fx_links_column in ("all", link.type):
-                extras.append(pytest_html.extras.url(link.url, name=f"{link.icon} {link.name}"))
-        if fx_allure is not None:  # and item.config.pluginmanager.has_plugin("allure_pytest"):
-            import allure
-            from allure_commons.types import LinkType
-            allure_link_type = None
-            if link.type == "link":
-                allure_link_type = LinkType.LINK
-            if link.type == "issue":
-                allure_link_type = LinkType.ISSUE
-            if link.type == "tms":
-                allure_link_type = LinkType.TEST_CASE
-            allure.dynamic.link(url=link.url, link_type=allure_link_type, name=link.name)
 
 
 #

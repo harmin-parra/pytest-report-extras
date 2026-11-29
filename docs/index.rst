@@ -2,7 +2,7 @@
 pytest-report-extras
 ====================
 
-Pytest plugin to enhance pytest-html reports of webtest projects by adding screenshots, comments, webpage sources and attachments.
+Pytest plugin to enhance pytest-html and Allure reports by adding steps containing comments, screenshots, videos, webpage sources and attachments of XML, JSON, YAML and CSV documents.
 
 .. toctree::
    :maxdepth: 2

@@ -8,9 +8,11 @@ Options
 
 These are the options that can be added to the ``pytest.ini`` file.
 
-----
+.. confval:: extras_screenshots
 
-* ``extras_screenshots``
+   TYPE: ``str``
+
+   DEFAULT VALUE: ``all``
 
 The screenshots to add in the report.
 
@@ -24,153 +26,249 @@ Accepted values:
 
 * ``none``: Exclude all screenshots in the report.
 
-Default value: ``all``
+.. confval:: extras_sources
 
-----
+   TYPE: ``bool``
 
-* ``extras_sources``
+   DEFAULT VALUE: ``False``
 
 Whether to include gathered webpage sources in the report.
 
-Default value: ``False``
+.. confval:: extras_attachment_indent
 
-----
+   TYPE: ``int``
 
-* ``extras_attachment_indent``
+   DEFAULT VALUE: ``4``
 
 The indent to use for attachments.
 
 Accepted values: any positive integer.
 
-Default value: ``4``
+.. confval:: extras_issue_link_pattern
 
-----
+   TYPE: ``str``
 
-* ``extras_issue_link_pattern``
+   DEFAULT VALUE: ``None``
 
-The pattern for the issues links (example: https://bugtracker.com/issues/{})
+The pattern for the issue links. Example: ``https://bugtracker.com/issues/{}``
 
-Default value: ``None``
+.. confval:: extras_tms_link_pattern
 
-----
+   TYPE: ``str``
 
-* ``extras_tms_link_pattern``
+   DEFAULT VALUE: ``None``
 
-The pattern for the test-case links (example: https://tms.com/tests/{})
+The pattern for the test-case links. Example: ``https://tms.com/tests/{}``
 
-Default value: ``None``
+.. confval:: extras_links_column
 
-----
+   TYPE: ``str``
 
-* ``extras_links_column``
+   DEFAULT VALUE: ``all``
 
-The type of links to display in the **Links** columns of the pytest report.
+The type of links to display in the **Links** column of the pytest HTML report.
 
-Accepted values: ``all``, ``issue``, ``tms``, ``link`` or ``none``
+Accepted values:
 
-Default value: ``all``
+* ``all``: Display all links
 
-----
+* ``issue``: Display issue links
 
-* ``extras_title``
+* ``tms``: Display test case links
+
+* ``link``: Display web links:
+
+* ``none``: Display no links
+
+*This option applies only to the pytest-html report.*
+
+.. confval:: extras_title
+
+   TYPE: ``str``
+
+   DEFAULT VALUE: ``"Test Report"``
 
 The test report title
 
-Default value: ``Test Report``
+*This option applies only to the pytest-html report.*
 
+.. confval:: extras_exception_verbosity
+
+   TYPE: ``str``
+
+   DEFAULT VALUE: ``long``
+
+The verbosity level to display exception data.
+
+Accepted values:
+
+* ``short``: Display the exception(s) type(s).
+
+* ``long``: Display the exception(s) type(s) and value(s).
+
+*This option applies only to the pytest-html report.*
 
 API
 ===
 
-The function scoped fixture ``report`` provides the following methods:
+The plugin provides the function scoped ``report`` fixture.
 
-To add a step with screenshot:
+.. code-block:: python
+
+  def test_example(report):
+      ...
+      ...
+
+Methods
+-------
+
+report.screenshot
+~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
   screenshot(
-      comment: str,                                # Comment of the test step.
-      target: WebDriver | WebElement | Page | Locator = None,  # The screenshot target.
-      full_page: bool = True,                      # Whether to take a full page screenshot.
-      page_source: bool = False,                   # Whether to include the webpage HTML source.
-      escape_html: bool = True                     # Whether to escape HTML characters in the comment.
+      comment: str,
+      target: WebDriver | WebElement | Page | Locator = None,
+      full_page: bool = True,
+      page_source: bool = False,
+      escape_html: bool = True
   )
 
-To add a step with attachment:
+Add a step with screenshot.
+
+PARAMETERS:
+
+* **comment**: Comment of the test step.
+* **target**: The screenshot target. (*optional*)
+  
+  Type of **target** parameter:
+   
+  * ``WebDriver`` or ``WebElement`` when using Selenium.
+  * ``Page`` or ``Locator`` when using Playwright.
+
+* **full_page**: Whether to take a full page screenshot.
+* **page_source**: Whether to include the webpage HTML source.
+* **escape_html**: Whether to escape HTML characters in the comment.
+
+report.attach
+~~~~~~~~~~~~~
 
 .. code-block:: python
 
   attach(
-      comment: str,                                 # Comment of the test step.
-      body: str | bytes | dict | list[str] = None,  # The content/body of the attachment.
-      source: str = None,                           # The filepath of the attachment.
-      mime: Mime | str = None,                      # The attachment mime type.
-      escape_html: bool = True                      # Whether to escape HTML characters in the comment.
+      comment: str,
+      body: str | bytes | dict | list[str] | None = None,
+      source: str | None = None,
+      mime: report.Mime | str | None = None,
+      csv_delimiter: str = ',',
+      escape_html: bool = True
   )
 
-  # Type of 'body'' parameter:
-  #    str: - for XML, JSON, YAML, CSV or TXT attachments
-  #         - for image attachments if it is a base64 string
-  #    bytes: for image attachments
-  #    dict: for JSON attachments
-  #    list[str]: for list-uri attachments
+Add a step with attachment.
 
-  # The supported mime types are:
-  #    report.Mime.JSON   or "application/json"   or "json"
-  #    report.Mime.XML    or "application/xml"    or "xml"
-  #    report.Mime.YAML   or "application/yaml"   or "yaml"
-  #    report.Mime.MP3    or "audio/mpeg"         or "mp3"
-  #    report.Mime.OGA    or "audio/ogg"          or "oga"
-  #    report.Mime.BMP    or "image/bmp"          or "bmp"
-  #    report.Mime.GIF    or "image/gif"          or "gif"
-  #    report.Mime.JPEG   or "image/jpeg"         or "jpeg"
-  #    report.Mime.PNG    or "image/png"          or "png"
-  #    report.Mime.SVG    or "image/svg+xml"      or "svg"
-  #    report.Mime.CSV    or "text/csv"           or "csv"
-  #    report.Mime.HTML   or "text/html"          or "html"
-  #    report.Mime.TEXT   or "text/plain"         or "text"
-  #    report.Mime.URI    or "text/uri-list"      or "uri"
-  #    report.Mime.MP4    or "video/mp4"          or "mp4"
-  #    report.Mime.OGV    or "video/ogg"          or "ogv"
-  #    report.Mime.WEBM   or "video/webm"         or "webm"
+PARAMETERS:
 
+* **comment**: Comment of the test step.
+* **body**: The content/body of the attachment.
 
-To add links to the report:
+  Type of **body** parameter:
+
+  * ``str``:
+
+    - for XML, JSON, YAML, CSV or TXT attachments.
+    - for image, video and audio attachments in base64 string format.
+  * ``bytes``: for image, video and audio attachments.
+  * ``dict``: for JSON attachments.
+  * ``list[str]``: for list-uri attachments.
+
+  **body** and **source** parameters are mutually exclusive. Only one should be provided.
+
+* **source**: The filepath of the attachment.
+
+  **body** and **source** parameters are mutually exclusive. Only one should be provided.
+
+* **mime**: The attachment mime type.
+
+  Accepted values:
+
+  - ``report.Mime.JSON``, ``application/json`` or ``json``.
+  - ``report.Mime.XML``, ``application/xml`` or ``xml``.
+  - ``report.Mime.YAML``, ``application/yaml`` or ``yaml``.
+  - ``report.Mime.MP3``, ``audio/mpeg`` or ``mp3``.
+  - ``report.Mime.OGA``, ``audio/ogg`` or ``oga``.
+  - ``report.Mime.BMP``, ``image/bmp`` or ``bmp``.
+  - ``report.Mime.GIF``, ``image/gif`` or ``gif``.
+  - ``report.Mime.JPEG``, ``image/jpeg`` or ``jpeg``.
+  - ``report.Mime.PNG``, ``image/png`` or ``png``.
+  - ``report.Mime.SVG``, ``image/svg+xml`` or ``svg``.
+  - ``report.Mime.CSV``, ``text/csv`` or ``csv``.
+  - ``report.Mime.HTML``, ``text/html`` or ``html``.
+  - ``report.Mime.TEXT``, ``text/plain`` or ``text``.
+  - ``report.Mime.URI``, ``text/uri-list`` or ``uri``.
+  - ``report.Mime.MP4``, ``video/mp4`` or ``mp4``.
+  - ``report.Mime.OGV``, ``video/ogg`` or ``ogv``.
+  - ``report.Mime.WEBM``, ``video/webm`` or ``webm``.
+
+* **csv_delimiter**: The delimiter of the CSV document attachments. Default value: `','`
+* **escape_html**: Whether to escape HTML characters in the comment. Deafult value: `True`
+
+Marks
+-----
+
+pytest.mark.issue
+~~~~~~~~~~~~~~~~~
+
+Add issue link(s) to the report.
+
+``@pytest.mark.issue(keys: str, icon: str)``
+
+PARAMETERS
+
+* **keys**: issue keys separated by comma.
+* **icon**: HTML entity code for the icon/emoji. Default value: ``&#128030;`` 🐞
 
 .. code-block:: python
 
-  @pytest.mark.issue("<issue keys separated by comma>", icon: str)
-  @pytest.mark.tms("<test-case keys separated by comma>", icon: str)
-  @pytest.mark.link(url: str, name: str, icon: str)
+  @pytest.mark.issue("BUG-1234", "&#128030;")
+
+pytest.mark.tms
+~~~~~~~~~~~~~~~
+
+Add test-case link(s) to the report.
+
+``@pytest.mark.tms(keys: str, icon: str)``
+
+PARAMETERS
+
+* **keys**: test-case keys separated by comma.
+* **icon**: HTML entity code for the icon/emoji. Default value: ``&#128221;`` 📝
+
+.. code-block:: python
+
+  @pytest.mark.tms("TMS-123, TMS-456")
+
+pytest.mark.link
+~~~~~~~~~~~~~~~~
+
+Add a webpage link to the report.
+
+``@pytest.mark.link(url: str, text: str, icon: str)``
+
+PARAMETERS
+
+* **url**: webpage URL.
+* **text**: Text to display instead of the URL. (*optional*)
+* **icon**: HTML entity code for the icon/emoji. Default value: ``&#127758;`` 🌍
+
+.. code-block:: python
+
+  @pytest.mark.link("https://www.wikipedia.org", "Wikipedia")
+  @pytest.mark.link("https://www.example.com")
 
 
 Examples
 ========
-
-When using the **pytest-html** plugin (with the ``--html`` option), an external CSS file may be provided with the ``--css`` option.
-
-
-Command-line invocation
------------------------
-
-If using pytest-html report:
-
-.. code-block:: bash
-
-  pytest --html=path/to/report --css=path/to/css
-
-If using Allure report:
-
-.. code-block:: bash
-
-  pytest --alluredir=path/to/allure-results
-
-If using both reports:
-
-.. code-block:: bash
-
-  pytest --html=path/to/report --css=path/to/css --alluredir=path/to/allure-results
-
 
 Sample ``pytest.ini`` file
 --------------------------
@@ -183,13 +281,14 @@ Sample ``pytest.ini`` file
   extras_issue_link_pattern = http://bugtracker.com/{}
   extras_tms_link_pattern = http://tms.com/tests/{}
   extras_links_column = all
+  extras_exception_verbosity = long
   extras_title = My awesome test report
-
 
 Sample code
 -----------
 
-* Example with Selenium
+Example with Selenium
+~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
@@ -209,7 +308,8 @@ Sample code
       driver.quit()
 
 
-* Example with Playwright
+Example with Playwright
+~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
@@ -226,7 +326,8 @@ Sample code
       report.attach("Recorded video", source=page.video.path(), report.Mime.WEBM)
 
 
-* Example with attachments
+Example with attachments
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
@@ -243,20 +344,21 @@ Sample code
       )
 
 
-* Example with links
+Example with links
+~~~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
   @pytest.mark.tms("TEST-3")
   @pytest.mark.issue("PROJ-123, PROJ-456")
   @pytest.mark.link("https://example.com")
-  @pytest.mark.link(uri="https://wikipedia.org", name="Wikipedia")
-  @pytest.mark.link(uri="https://wikipedia.org", name="Wikipedia", icon="&#129373;")
+  @pytest.mark.link(uri="https://wikipedia.org", text="Wikipedia")
+  @pytest.mark.link(uri="https://wikipedia.org", text="Wikipedia", icon="&#129373;")
   def test_link_markers(report)
       pass
 
-
-* Example with pytest-bdd (cucumber)
+Example with pytest-bdd (cucumber)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
@@ -273,9 +375,9 @@ Sample code
   import pytest
   from pytest_bdd import scenarios, given, when, then, parsers
   from playwright.sync_api import sync_playwright, Page
-  
+
   scenarios('features/wikipedia.feature')
-  
+
   @pytest.fixture
   def playwright_context():
       with sync_playwright() as p:
@@ -283,27 +385,26 @@ Sample code
           page = browser.new_page()
           yield page
           browser.close()
-  
+
   @given('I go to Wikipedia')
   def go_to_wikipedia(playwright_context: Page, report):
       playwright_context.goto("https://www.wikipedia.org")
       assert "Wikipedia" in playwright_context.title()
       report.screenshot("Wikipedia page", playwright_context)
-  
+
   @when(parsers.parse('I search for "{term}"'))
   def search_wikipedia(playwright_context: Page, term, report):
       playwright_context.locator("[id='searchInput']").fill(term)
       playwright_context.keyboard.press("Enter")
       playwright_context.wait_for_load_state("load")
       report.screenshot("The searched page", playwright_context)
-  
+
   @then(parsers.parse('the page title is "{title}"'))
   def check_title(playwright_context: Page, title):
       assert playwright_context.title() == title
 
-
 Sample CSS file
-===============
+---------------
 
 .. code-block:: css
 
@@ -311,66 +412,66 @@ Sample CSS file
       font-family: monospace;
       color: blue;
   }
-  
+
   .extras_comment strong {
       color: black;
   }
-  
+
   .extras_color_skipped {
       color: #727272;
   }
-  
+
   .extras_color_xfailed,
   .extras_color_xpassed {
       color: #b37400;
   }
-  
+
   .extras_color_error {
       color: black;
   }
-  
+
   .extras_color_failed {
       color: red;
   }
-  
+
   .extras_header td {
       padding-top: 10px;
       vertical-align: top;
   }
-  
+
   .extras_header_separator {
       width: 10px;
   }
-  
+
   .extras_td_multimedia {
       width: 320px;
   }
-  
+
   .extras_td_multimedia div {
       text-align: center;
   }
-  
+
   .extras_title {
       color: black;
       font-size: medium;
       font-weight: bold;
   }
-  
+
   .extras_description {
       color: black;
       font-size: 16px;
   }
-  
+
   .extras_params_key {
       color: #999;
       font-size: 14px;
   }
-  
+
   .extras_params_value {
       color: black;
       font-size: 14px;
   }
-  
+
   .extras_header_block {
       white-space: pre-wrap;
       overflow-wrap: break-word;
@@ -383,24 +484,24 @@ Sample CSS file
       text-decoration: none;
       color: darkslategrey;
   }
-  
+
   .extras_separator {
       height: 1px;
       background-color: gray;
   }
-  
+
   .extras_video {
       border: 1px solid #e6e6e6;
       width: 300px;
       height: 170px;
   }
-  
+
   .extras_td_multimedia svg {
       border: 1px solid #e6e6e6;
       width: 300px;
       height: 170px;
   }
-  
+
   .extras_image {
       border: 1px solid #e6e6e6;
       width: 300px;
@@ -408,18 +509,18 @@ Sample CSS file
       object-fit: cover;
       object-position: top;
   }
-  
+
   .extras_page_src {
       color: #00b5ff;
       font-size: 12px;
   }
-  
+
   .extras_attachment {
       color: black;
       margin-left: 30px;
       margin-right: 30px;
   }
-  
+
   .extras_comment code,
   .extras_attachment_block {
       white-space: pre-wrap;
@@ -429,11 +530,11 @@ Sample CSS file
       background-color: #818b981f;
       border-radius: 6px;
   }
-  
+
   .extras_attachment_error {
       color: red;
   }
-  
+
   .extras_iframe {
       margin-top: 15px;
       margin-left: 30px;
@@ -443,7 +544,7 @@ Sample CSS file
       background-color: #faf0e6;
       inline-size: -webkit-fill-available;
   }
-  
+
   .extras_status {
       border-radius: 3px;
       color: #fff;
@@ -453,28 +554,28 @@ Sample CSS file
       padding: 2px 4px 2px 5px;
       vertical-align: baseline;
   }
-  
+
   .extras_status_passed {
       background: #97cc64;
   }
-  
+
   .extras_status_failed {
       background: #fd5a3e;
   }
-  
+
   .extras_status_skipped {
       background: #aaa;
   }
-  
+
   .extras_status_xfailed,
   .extras_status_xpassed {
       background: orange;
   }
-  
+
   .extras_status_error {
       background: black;
   }
-  
+
   .extras_status_reason {
       color: black;
       font-size: 14px;
@@ -482,7 +583,7 @@ Sample CSS file
 
 
 Sample reports
-==============
+--------------
 
 * pytest-html sample report
 

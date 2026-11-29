@@ -1,7 +1,7 @@
 import importlib.util
 import pathlib
 import pytest
-from . import decorators, utils
+from . import decorators, markers, utils
 from .extras import Extras
 from .status import Status
 
@@ -52,6 +52,12 @@ def pytest_addoption(parser):
         default="Test Report",
         help="The test report title",
     )
+    parser.addini(
+        "extras_exception_verbosity",
+        type="string",
+        default="long",
+        help="Verbosity level to display exception data. Accepted values: short, long",
+    )
 
 
 #
@@ -88,6 +94,12 @@ def _fx_sources(config):
     return config.getini("extras_sources")
 
 
+def _fx_exception_verbosity(config):
+    """ Verbosity level to display exception data. """
+    value = config.getini("extras_exception_verbosity")
+    return value if value in ("short", "long") else "short"
+
+
 #
 # Test fixture
 #
@@ -95,7 +107,6 @@ def _fx_sources(config):
 def report(request):
     return Extras(
         _fx_html(request.config),
-        _fx_single_page(request.config),
         _fx_screenshots(request.config),
         _fx_sources(request.config),
         _fx_indent(request.config),
@@ -114,7 +125,7 @@ def pytest_configure(config):
     # Add markers
     config.addinivalue_line("markers", "issue(keys, icon): The list of issue keys to add as issue links")
     config.addinivalue_line("markers", "tms(keys, icon): The list of test case keys to add as tms links")
-    config.addinivalue_line("markers", "link(url, name, icon): The url to add as web link")
+    config.addinivalue_line("markers", "link(url, text, icon): The url to add as web link")
 
     # Add default CSS file
     config_css = config.getoption("--css", default=[])
@@ -129,9 +140,8 @@ def pytest_sessionstart(session):
     """ Create report assets. """
     config = session.config
     fx_html = _fx_html(config)
-    fx_single_page = _fx_single_page(config)
     if fx_html is not None:
-        utils.create_assets(fx_html, fx_single_page)
+        utils.create_assets(fx_html)
 
 
 @pytest.hookimpl()
@@ -140,8 +150,9 @@ def pytest_sessionfinish(session, exitstatus):
     config = session.config
     fx_html = _fx_html(config)
     fx_allure = _fx_allure(config)
+    fx_single_page = _fx_single_page(config)
     utils.delete_empty_subfolders(fx_html)
-    utils.check_options(fx_html, fx_allure)
+    utils.check_options(fx_html, fx_allure, fx_single_page)
 
 
 def pytest_collection_modifyitems(config, items):
@@ -172,16 +183,16 @@ def pytest_runtest_makereport(item, call):
     fx_issue_link_pattern = item.config.getini("extras_issue_link_pattern")
     fx_links_column = item.config.getini("extras_links_column")
     fx_screenshots = _fx_screenshots(item.config)
-    fx_single_page = _fx_single_page(item.config)
     fx_tms_link_pattern = item.config.getini("extras_tms_link_pattern")
+    fx_exception_verbosity = item.config.getini("extras_exception_verbosity")
 
-    pytest_html = item.config.pluginmanager.getplugin("html")
+    pytest_html = item.config.pluginmanager.get_plugin("html")
     report = outcome.get_result()
     extras = getattr(report, "extras", [])
 
     # Add links in decorators
-    links = utils.get_all_markers_links(item, fx_issue_link_pattern, fx_tms_link_pattern)
-    utils.add_links(item, extras, links, fx_html, fx_allure, fx_links_column)
+    links = markers.get_all_markers_links(item, fx_issue_link_pattern, fx_tms_link_pattern)
+    markers.add_links(item, extras, links, fx_html, fx_allure, fx_links_column)
 
     # Whether pytest-html is being used
     executing_pytest_html = fx_html is not None and pytest_html is not None
@@ -196,34 +207,34 @@ def pytest_runtest_makereport(item, call):
             status = Status.ERROR
         else:  # report.skipped
             status = Status.SKIPPED
-        header = decorators.get_header_rows(item, call, report, links, status)
+        header = decorators.get_header_rows(item, call, report, links, status, fx_exception_verbosity)
         extras.append(pytest_html.extras.html(f'<table class="extras_header">{header}</table>'))
 
-    # If pytest-soft-assert is loaded, update test result status
-    if call.when == "call" and item.config.pluginmanager.has_plugin("pytest_soft_assert"):
-        try:
-            soft = item.config.pluginmanager.getplugin("pytest_soft_assert")
-            report = soft.update_test_status(report, item, call)
-        except Exception:
-            pass
+    # If pytest-soft-assert is being used, get the 'soft-assert' fixture and update test result status
+    if (
+        call.when == "call" and
+        "soft_assert" in item.fixturenames and
+        item.config.pluginmanager.has_plugin("pytest_soft_assert")
+    ):
+        pytest_soft_assert = item.config.pluginmanager.get_plugin("pytest_soft_assert")
+        report = pytest_soft_assert.update_test_status(report, item, call)
 
     # Add extras for test execution
     if report.when == "call":
-        # Get the 'report' fixture
-        try:
+        # Get the 'report' fixture or initialize it if it was not declared in test signature
+        if "request" in item.fixturenames:
             feature_request = item.funcargs["request"]
             fx_report: Extras = feature_request.getfixturevalue("report")
-            target = fx_report.target
-        except Exception:
-            # The test doesn't have any fixture, so let's create a fake 'report' fixture
-            fx_report: Extras = Extras(None, False, "none", False, 2, None)
-            target = None
+        else:
+            # Let's manually instantiate the 'report' fixture
+            fx_report: Extras = Extras(None, "none", False, 4, None)
+        target = fx_report.target
 
         # Set test status variables
         status = _calculate_status(report)
         failure = status in (Status.FAILED, Status.XFAILED, status.XPASSED, Status.SKIPPED)
 
-        header = decorators.get_header_rows(item, call, report, links, status)
+        header = decorators.get_header_rows(item, call, report, links, status, fx_exception_verbosity)
         steps = ""
 
         # Generate HTML code of the test execution steps to be added in the report
@@ -241,7 +252,6 @@ def pytest_runtest_makereport(item, call):
                     fx_report.multimedia[i],
                     fx_report.sources[i],
                     fx_report.attachments[i],
-                    fx_single_page
                 )
 
         clazz_visibility_row = None
@@ -258,7 +268,6 @@ def pytest_runtest_makereport(item, call):
                     fx_report.multimedia[-1],
                     fx_report.sources[-1],
                     fx_report.attachments[-1],
-                    fx_single_page,
                     clazz_visibility_row
                 )
 
@@ -282,7 +291,6 @@ def pytest_runtest_makereport(item, call):
                     fx_report.multimedia[-1],
                     fx_report.sources[-1],
                     fx_report.attachments[-1],
-                    fx_single_page,
                     clazz_visibility_row,
                     f"extras_color_{status}"
                 )
