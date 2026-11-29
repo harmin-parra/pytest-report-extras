@@ -17,7 +17,7 @@ def get_header_rows(
     report: pytest.TestReport,
     links: list[Link],
     status: Status,
-    verbosity: Literal['short', 'long'] = 'short'
+    verbosity: Literal['short', 'long'] = 'long'
 ) -> str:
     """
     Decorates and appends the test description and execution exception trace, if any, to the report extras.
@@ -104,7 +104,7 @@ def get_parameters_row(item: pytest.Item) -> str:
 def get_exception_row(
     call: pytest.CallInfo,
     report: pytest.TestReport,
-    verbosity: Literal['short', 'long'] = 'short'
+    verbosity: Literal['short', 'long'] = 'long'
 ) -> str:
     """ HTML table row for the test execution exception(s). """
     row = ""

@@ -92,7 +92,7 @@ The test report title
 
    TYPE: ``str``
 
-   DEFAULT VALUE: ``short``
+   DEFAULT VALUE: ``long``
 
 The verbosity level to display exception data.
 

@@ -55,7 +55,7 @@ def pytest_addoption(parser):
     parser.addini(
         "extras_exception_verbosity",
         type="string",
-        default="short",
+        default="long",
         help="Verbosity level to display exception data. Accepted values: short, long",
     )
 
@@ -207,7 +207,7 @@ def pytest_runtest_makereport(item, call):
             status = Status.ERROR
         else:  # report.skipped
             status = Status.SKIPPED
-        header = decorators.get_header_rows(item, call, report, links, status)
+        header = decorators.get_header_rows(item, call, report, links, status, fx_exception_verbosity)
         extras.append(pytest_html.extras.html(f'<table class="extras_header">{header}</table>'))
 
     # If pytest-soft-assert is being used, get the 'soft-assert' fixture and update test result status
