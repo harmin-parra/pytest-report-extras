@@ -44,7 +44,7 @@ The indent to use for attachments.
 
 Accepted values: any positive integer.
 
-*This option is only applicable for the pytest-html report. *
+*This option is only applicable for the pytest-html report.*
 
 .. confval:: extras_issue_link_pattern
 
@@ -82,7 +82,7 @@ Accepted values:
 
 * ``none``: Display no links
 
-*This option is only applicable for the pytest-html report. *
+*This option is only applicable for the pytest-html report.*
 
 .. confval:: extras_title
 
@@ -92,7 +92,7 @@ Accepted values:
 
 The test report title
 
-*This option is only applicable for the pytest-html report. *
+*This option is only applicable for the pytest-html report.*
 
 .. confval:: extras_exception_verbosity
 
@@ -108,7 +108,7 @@ Accepted values:
 
 * ``long``: Display the exception(s) type(s) and value(s).
 
-*This option is only applicable for the pytest-html report. *
+*This option is only applicable for the pytest-html report.*
 
 API
 ===
