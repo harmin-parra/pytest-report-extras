@@ -11,7 +11,7 @@ The plugin is suitable for any type of tests:
 
 * Backend tests.
 
-* BDD tests using pytest-bdd plugin.
+* BDD tests (using pytest-bdd plugin).
 
 * Integration tests.
 
