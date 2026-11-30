@@ -17,7 +17,7 @@ The plugin is suitable for any type of tests:
 
 * Unit tests.
 
-There are two types of steps that can be added in a test report:
+There are two types of steps that can be added to a test report:
 
 * Comment with screenshot.
 
