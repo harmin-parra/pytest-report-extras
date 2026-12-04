@@ -13,19 +13,19 @@ class Extras:
 
     def __init__(
         self,
-        report_html: Optional[str],
         screenshots: Literal["all", "last", "fail", "none"],
         sources: bool,
         indent: int,
+        report_html: Optional[str],
         report_allure: Optional[str]
     ):
         """
         Args:
-            report_html (str): The HTML report folder.
-            screenshots (str): The screenshot strategy. Possible values: 'all' or 'last'.
-            sources (bool): Whether to gather webpage sources.
-            indent (int): The indent to use to format XML, JSON and YAML documents.
-            report_allure (str): The Allure report folder.
+            screenshots: The screenshot strategy. Possible values: 'all' or 'last'.
+            sources: Whether to gather webpage sources.
+            indent: The indent to use to format XML, JSON and YAML documents.
+            report_html: The HTML report folder.
+            report_allure: The Allure report folder.
         """
         self.comments: list[str] = []
         self.multimedia: list[Optional[str]] = []
@@ -34,9 +34,9 @@ class Extras:
         self.target = None
         self.fx_screenshots = screenshots
         self.fx_sources = sources
+        self.fx_indent = indent
         self.fx_html = report_html
         self.fx_allure = report_allure
-        self.fx_indent = indent
         self.last_screenshot = False
         self.Mime = Mime
 
@@ -61,11 +61,11 @@ class Extras:
         Adds a step with a screenshot to the report.
 
         Args:
-            comment (str): The comment of the test step.
+            comment: The comment of the test step.
             target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
-            full_page (bool): Whether to take a full-page screenshot.
-            page_source (bool): Whether to include the page source. Overrides the global `sources` fixture.
-            escape_html (bool): Whether to escape HTML characters in the comment.
+            full_page: Whether to take a full-page screenshot.
+            page_source: Whether to include the page source. Overrides the global `sources` fixture.
+            escape_html: Whether to escape HTML characters in the comment.
 
         Raises:
             Exception: If the screenshot action raises an exception and self.last_screenshot = True.
@@ -110,15 +110,15 @@ class Extras:
         The 'body' and 'source' parameters are exclusive.
 
         Args:
-            comment (str): The comment of the test step.
-            body (str | bytes | dict | list[str]): The content/body of the attachment or the bytes of the screenshot.
+            comment: The comment of the test step.
+            body: The content/body of the attachment or the bytes of the screenshot.
                 Can be of type 'dict' for JSON mime type.
                 Can be of type 'list[str]' for uri-list mime type.
                 Can be of type 'bytes' for image mime type.
-            source (str): The filepath of the source of the attachment.
-            mime (Mime | str): The mime type of the attachment.
-            csv_delimiter (str): The delimiter for CSV documents.
-            escape_html (bool): Whether to escape HTML characters in the comment.
+            source: The filepath of the source of the attachment.
+            mime: The mime type of the attachment.
+            csv_delimiter: The delimiter for CSV documents.
+            escape_html: Whether to escape HTML characters in the comment.
         """
         if self.fx_allure is None and self.fx_html is None:
             return
@@ -142,19 +142,19 @@ class Extras:
         body: str | dict | list[str] | bytes | None = None,
         source: str | None = None,
         mime: Mime | None = None,
-        delimiter=',',
+        delimiter: str = ',',
     ) -> Attachment:
         """
         Creates an attachment from its body or source.
 
         Args:
-            body (str | bytes | dict | list[str]): The content/body of the attachment or the bytes of the screenshot.
+            body: The content/body of the attachment or the bytes of the screenshot.
                 Can be of type 'dict' for JSON mime type.
                 Can be of type 'list[str]' for uri-list mime type.
                 Can be of type 'bytes' for image mime type.
-            source (str): The filepath of the source of the attachment.
-            mime (Mime): The mime type of the attachment.
-            delimiter (str): The delimiter for CSV documents.
+            source: The filepath of the source of the attachment.
+            mime: The mime type of the attachment.
+            delimiter: The delimiter for CSV documents.
 
         Returns:
             An attachment instance.
@@ -191,8 +191,8 @@ class Extras:
 
         Args:
             target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
-            full_page (bool): Whether to take a full-page screenshot.
-            page_source (bool): Whether to include the page source. Overrides the global `sources` fixture.
+            full_page: Whether to take a full-page screenshot.
+            page_source: Whether to include the page source. Overrides the global `sources` fixture.
 
         Returns: The screenshot as bytes and the webpage source if applicable.
         """
@@ -270,7 +270,7 @@ class Extras:
         When using the --self-contained-html option, returns the data URI schema of the webpage source.
 
         Args:
-            source (str): The webpage source.
+            source: The webpage source.
 
         Returns:
             The uri of the webpage source.
@@ -295,8 +295,8 @@ class Extras:
         When using the --self-contained-html option, returns the data URI schema of the file data.
 
         Args:
-            filepath (str): The filepath of the file to copy.
-            mime (Mime): The mime type of the file
+            filepath: The filepath of the file to copy.
+            mime: The mime type of the file
 
         Returns:
             The uri of the file copy.
@@ -305,7 +305,6 @@ class Extras:
             utils.log_error(None, f"invalid mime type '{mime}' for multimedia file '{filepath}")
             return None
 
-        data_str = ""
         extension = Mime.get_extension(mime)
 
         if Mime.is_video(mime):
@@ -337,10 +336,10 @@ class Extras:
         This method also calls the Allure plugin to add the test steps to its report.
 
         Args:
-            comment (str): The comment of the test step.
-            websource (str): The webpage source code.
-            attachment (Attachment): The attachment.
-            escape_html (bool): Whether to escape HTML characters in the comment.
+            comment: The comment of the test step.
+            websource: The webpage source code.
+            attachment: The attachment.
+            escape_html: Whether to escape HTML characters in the comment.
         """
         link_multimedia = None
         link_source = None
@@ -404,7 +403,7 @@ class Extras:
         Returns the CSS class to apply to the comment table row of the pytest HTML report.
 
         Args:
-            comment (str): The comment of the test step.
+            comment: The comment of the test step.
             target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
         """
         self.fx_screenshots = "all"

@@ -38,7 +38,7 @@ def check_lists_length(report: pytest.TestReport, fx_extras) -> bool:
     Verifies if the comment, multimedia, page source and attachment lists have the same length
 
     Args:
-        report (pytest.TestReport): The pytest test report.
+        report: The pytest test report.
         fx_extras (Extras): The report extras.
     """
     message = ('"multimedia", "comments", "sources", and "attachments" lists don\'t have the same length.\n'
@@ -103,7 +103,7 @@ def get_folder(filepath: Optional[str]) -> Optional[str]:
     Returns the folder of a filepath.
 
     Args:
-        filepath (str): The filepath.
+        filepath: The filepath.
     """
     folder = None
     if filepath is not None:
@@ -174,17 +174,18 @@ def check_screenshot_target_type(target):
     return False, None, False
 
 
-def get_screenshot(target, full_page=True, page_source=False) -> tuple[Optional[bytes], Optional[str]]:
+def get_screenshot(target, full_page: bool = True, page_source: bool = False) -> tuple[Optional[bytes], Optional[str]]:
     """
     Returns the screenshot in PNG format as bytes and the webpage source.
 
     Args:
         target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
-        full_page (bool): Whether to take a full-page screenshot if the target is an instance of WebDriver or Page.
-        page_source (bool): Whether to gather the webpage source.
+        full_page: Whether to take a full-page screenshot if the target is an instance of WebDriver or Page.
+        page_source: Whether to gather the webpage source.
 
     Returns:
-        The image as bytes and the webpage source if applicable.
+        bytes: The image as bytes
+        str: The webpage source if page_source is True.
     """
     image = None
     source = None
@@ -204,17 +205,18 @@ def get_screenshot(target, full_page=True, page_source=False) -> tuple[Optional[
     return image, source
 
 
-def _get_selenium_screenshot(target, full_page=True, page_source=False) -> tuple[Optional[bytes], Optional[str]]:
+def _get_selenium_screenshot(target, full_page: bool = True, page_source: bool = False) -> tuple[Optional[bytes], Optional[str]]:
     """
     Returns the screenshot in PNG format as bytes and the webpage source.
 
     Args:
         target (WebDriver | WebElement): The target of the screenshot.
-        full_page (bool): Whether to take a full-page screenshot if the target is a WebDriver or WebElement instance.
-        page_source (bool): Whether to gather the webpage source.
+        full_page: Whether to take a full-page screenshot if the target is a WebDriver or WebElement instance.
+        page_source: Whether to gather the webpage source.
 
     Returns:
-        The image as bytes and the webpage source if applicable.
+        bytes: The image as bytes
+        str: The webpage source if page_source is True.
     """
     from selenium.webdriver.chrome.webdriver import WebDriver as WebDriver_Chrome
     from selenium.webdriver.chromium.webdriver import ChromiumDriver as WebDriver_Chromium
@@ -248,17 +250,18 @@ def _get_selenium_screenshot(target, full_page=True, page_source=False) -> tuple
     return image, source
 
 
-def _get_playwright_screenshot(target, full_page=True, page_source=False) -> tuple[Optional[bytes], Optional[str]]:
+def _get_playwright_screenshot(target, full_page: bool = True, page_source: bool = False) -> tuple[Optional[bytes], Optional[str]]:
     """
     Returns the screenshot in PNG format as bytes and the webpage source.
 
     Args:
         target (Page | Locator): The target of the screenshot.
-        full_page (bool): Whether to take a full-page screenshot if the target is a Page or Locator instance.
-        page_source (bool): Whether to gather the webpage source.
+        full_page: Whether to take a full-page screenshot if the target is a Page or Locator instance.
+        page_source: Whether to gather the webpage source.
 
     Returns:
-        The image as bytes and the webpage source if applicable.
+        bytes: The image as bytes
+        str: The webpage source if page_source is True.
     """
     from playwright.sync_api import Page
 
@@ -316,10 +319,10 @@ def save_data_and_get_link(
     and returns its relative path to the HTML report folder.
 
     Args:
-        report_html (str): The HTML report folder.
-        data (str | bytes): The content in string or bytes to save.
-        extension (str): The extension for the destination file.
-        folder (str): The destination folder.
+        report_html: The HTML report folder.
+        data: The content in string or bytes to save.
+        extension: The extension for the destination file.
+        folder: The destination folder.
 
     Returns:
         The relative path to the HTML report folder of the created file.
@@ -353,10 +356,10 @@ def copy_file_and_get_link(
     and returns its relative path to the HTML report folder.
 
     Args:
-        report_html (str): The HTML report folder.
-        filepath (str): The name of the file to copy.
-        extension (str): The extension for the destination file.
-        folder (str): The destination folder.
+        report_html: The HTML report folder.
+        filepath: The name of the file to copy.
+        extension: The extension for the destination file.
+        folder: The destination folder.
 
     Returns:
         The relative path to the HTML report folder of the saved file.
@@ -391,9 +394,9 @@ def log_error(
     Appends an error message in the stderr section of a test report.
 
     Args:
-        report (pytest.TestReport): The pytest test report (optional).
-        message (str): The message to log.
-        error (Exception): The exception to log (optional).
+        report: The pytest test report (optional).
+        message: The message to log.
+        error: The exception to log (optional).
     """
     if message is None and error is None:
         return

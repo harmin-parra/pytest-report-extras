@@ -16,7 +16,7 @@ def get_marker_links(
     Returns the urls and labels, as a list of tuples, of the links of a given marker.
 
     Args:
-        item (pytest.Item): The test item.
+        item: The test item.
         link_type: The marker name.
         fx_link_pattern: The link pattern of the marker's url.
     """
@@ -57,7 +57,7 @@ def get_all_markers_links(
     Returns the urls and labels, as a list of tuples, of the links of all markers (issue, tms and link).
 
     Args:
-        item (pytest.Item): The test item.
+        item: The test item.
         fx_issue_link_pattern: The link pattern for the "issues" marker.
         fx_tms_link_pattern: The link pattern for the "tms" marker.
     """
@@ -79,12 +79,12 @@ def add_links(
     Add links to the report.
 
     Args:
-        item (pytest.Item): The test item.
+        item : The test item.
         extras (List[pytest_html.extras.extra]): The test extras.
-        links (List[tuple[str, str]]: The links to add.
-        fx_html (str): The report_html fixture.
-        fx_allure (str): The report_allure fixture.
-        fx_links_column (str): The links_column fixture.
+        links: The links to add.
+        fx_html: The report_html fixture.
+        fx_allure The report_allure fixture.
+        fx_links_column: The links_column fixture.
     """
     pytest_html = item.config.pluginmanager.getplugin("html")
     for link in links:
