@@ -23,12 +23,12 @@ def get_header_rows(
     Decorates and appends the test description and execution exception trace, if any, to the report extras.
 
     Args:
-        item (pytest.Item): The test item.
-        call (pytest.CallInfo): The test call.
-        report (pytest.TestReport): The test report.
-        links (list[Link]): The links to add to the header.
-        status (Status): The test execution status.
-        verbosity (str): The verbosity level for exception data.
+        item: The test item.
+        call: The test call.
+        report: The test report.
+        links: The links to add to the header.
+        status: The test execution status.
+        verbosity: The verbosity level for exception data.
     """
     return (
         get_status_row(call, report, status) +
@@ -138,6 +138,7 @@ def get_links_row(links: list[Link]) -> str:
 
 
 def get_execution_row() -> str:
+    """ HTML table row for the test execution title. """
     return (
         '<tr class="visibility_execution">'
         '<td style="border: 0px"><span class="extras_title">Execution</span></td>'
@@ -157,12 +158,12 @@ def get_step_row(
     Returns the HTML table row of a test step.
 
     Args:
-        comment (str): The comment of the test step.
-        multimedia (str): The image, video or audio anchor element.
-        source (str): The page source anchor element.
+        comment: The comment of the test step.
+        multimedia: The image, video or audio anchor element.
+        source: The page source anchor element.
         attachment (Attachment): The attachment.
-        clazz_visibility_row (str): The CSS class to apply to the comment table row (<tr> tag).
-        clazz_color (str): The CSS class to apply to the comment table cell (<td> tag).
+        clazz_visibility_row: The CSS class to apply to the comment table row (<tr> tag).
+        clazz_color: The CSS class to apply to the comment table cell (<td> tag).
 
     Returns:
         str: The <tr> element.
@@ -293,13 +294,13 @@ def decorate_links(links: list[Link]) -> str:
     return " , ".join(anchors)
 
 
-def decorate_comment(comment, clazz) -> str:
+def decorate_comment(comment: str, clazz: str) -> str:
     """
     Applies a CSS style to a text.
 
     Args:
-        comment (str): The text to decorate.
-        clazz (str): The CSS class to apply.
+        comment: The text to decorate.
+        clazz: The CSS class to apply.
 
     Returns:
         The <span> element decorated with the CSS class.
@@ -389,7 +390,7 @@ def decorate_audio(uri: Optional[str], mime: str) -> str:
 
 
 def decorate_attachment(attachment) -> str:
-    """ Applies CSS class to an attachment. """
+    """ Applies CSS class to an attachment object. """
     clazz_pre = "extras_attachment"
     clazz_frm = "extras_iframe"
     if attachment is None or all(

@@ -26,15 +26,15 @@ class Attachment:
     ):
         """
         Args:
-            body (str | dict | list[str] | bytes): The content/body of the body (optional).
+            body: The content/body of the body.
                 Can be of type 'dict' for JSON mime type.
                 Can be of type 'list[str]' for uri-list mime type.
                 Can be of type 'bytes' for image mime type.
-            source (str): The filepath of the source (optional).
-            mime (str): The mime type (optional).
+            source: The filepath of the source.
+            mime: The mime type.
             inner_html: The inner_html to display the attachment in the HTML report.
                         Used for mime types: text/csv, text/html, text/uri-list and also for unsupported mime types.
-            error (str | Exception): The error when parsing the attachment.
+            error: The error when parsing the attachment.
         """
         self.body = body
         self.source = source
@@ -55,14 +55,14 @@ class Attachment:
         Creates an attachment from the content/body.
 
         Args:
-            body (str | dict | list[str] | bytes): The content/body of the body.
+            body: The content/body of the body.
                 Can be of type 'dict' for JSON mime type.
                 Can be of type 'list[str]' for uri-list mime type.
                 Can be of type 'bytes' for image mime type.
-            mime (Mime): The mime type (optional).
+            mime (Mime): The mime type.
             indent: The indent for XML, JSON and YAML attachments.
-            delimiter (str): The delimiter for CSV documents.
-            report (extras.Extras): The Extras report instance.
+            delimiter: The delimiter for CSV documents.
+            report: The Extras report instance.
 
         Returns:
             An Attachment object representing the attachment.
@@ -106,8 +106,8 @@ class Attachment:
         Creates an attachment from a source file when mime is of type HTML or unsupported.
 
         Args:
-            source (str): The filepath of the source.
-            mime (Mime): The mime type (optional).
+            source: The filepath of the source.
+            mime: The mime type (optional).
             report (extras.Extras): The Extras report instance.
 
         Returns:
@@ -317,12 +317,11 @@ def _attachment_html(text: str, report) -> Attachment:
     """
     inner_html = None
     mime = Mime.HTML
-    error_msg = "Error creating HTML attachment from body"
     if report.fx_html:
         try:
             inner_html = utils.save_data_and_get_link(report.fx_html, text, "html", "sources")
         except OSError as error:
-            return Attachment(error=f"Error saving HTML\n{error}")
+            return Attachment(error=f"Error saving HTML attachment.\n{error}")
     return Attachment(body=text, mime=mime, inner_html=inner_html)
 
 
@@ -333,5 +332,5 @@ def _attachment_unsupported(text: str, mime, report) -> Attachment:
             utils.save_data_and_get_link(report.fx_html, text, Mime.get_extension(mime), "downloads")
         )
         if inner_html == '':
-            return Attachment(error="Error saving attachment")
+            return Attachment(error="Error saving attachment.\n")
     return Attachment(body=text, inner_html=inner_html)

@@ -29,6 +29,7 @@ class Mime(StrEnum):
 
     @staticmethod
     def is_supported(mime: Optional[str]) -> bool:
+        """ Whether a mime-type is supported by this plugin. """
         return mime in (
             Mime.JSON, Mime.XML, Mime.YAML,
             Mime.MP3, Mime.OGA,
@@ -39,10 +40,17 @@ class Mime(StrEnum):
 
     @staticmethod
     def is_unsupported(mime: Optional[str]) -> bool:
+        """ Whether a mime-type is not supported by this plugin. """
         return not Mime.is_supported(mime)
 
     @staticmethod
     def get_extension(mime: Optional[str]) -> Optional[str]:
+        """
+        Returns the associated extension of a mime-type.
+        
+        Args:
+            mime: It can be a mime-type (e.g., text/html) or a filename (e.g., photo.jpg).
+        """
         if mime in (None, Mime.URI):
             return None
         match mime:
@@ -71,7 +79,7 @@ class Mime(StrEnum):
 
     @staticmethod
     def is_image_binary(mime: Optional[str]) -> bool:
-        """ Whether the mime type represents an image in binary format: png, mpeg, gif """
+        """ Whether the mime-type represents an image in binary format: png, mpeg, gif """
         return mime is not None and mime.startswith("image/") and not mime.startswith("image/svg")
 
     @staticmethod
@@ -105,13 +113,13 @@ class Mime(StrEnum):
     @classmethod
     def get_mime(cls, value: Optional[str]) -> Optional[Self | str]:
         """
-        Returns a mime type enum or extension.
+        Returns A Mime enum or an extension.
 
         Args:
-            value (str): A mime-type or an extension.
+            value: A mime-type, an extension or a filename.
 
         Returns:
-            The mime type enum if the mime type is supported, otherwise returns the extension.
+            The Mime enum if the mime-type is supported, otherwise returns the detected extension.
         """
         if value is None or not isinstance(value, str):
             return None

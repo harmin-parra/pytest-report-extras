@@ -106,10 +106,10 @@ def _fx_exception_verbosity(config):
 @pytest.fixture(scope="function")
 def report(request):
     return Extras(
-        _fx_html(request.config),
         _fx_screenshots(request.config),
         _fx_sources(request.config),
         _fx_indent(request.config),
+        _fx_html(request.config),
         _fx_allure(request.config)
     )
 
