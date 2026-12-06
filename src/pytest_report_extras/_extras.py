@@ -116,8 +116,8 @@ class _Extras:
         body: Optional[str | bytes | dict | list[str]] = None,
         source: Optional[str] = None,
         mime: Optional[Mime | str] = None,
-        csv_delimiter: str = ',',
-        escape_html: bool = True
+        escape_html: bool = True,
+        csv_delimiter: str = ','
     ) -> None:
         """
         Adds a step with an attachment to the report.
@@ -131,8 +131,8 @@ class _Extras:
                 Can be of type 'bytes' for image mime type.
             source: The filepath of the source of the attachment.
             mime: The mime type of the attachment.
-            csv_delimiter: The delimiter for CSV documents.
             escape_html: Whether to escape HTML characters in the comment.
+            csv_delimiter: The delimiter for CSV documents.
         """
         if self.fx_allure is None and self.fx_html is None:
             return
@@ -156,7 +156,7 @@ class _Extras:
         body: Optional[str | dict | list[str] | bytes] = None,
         source: Optional[str] = None,
         mime: Optional[str] = None,
-        delimiter: str = ',',
+        csv_delimiter: str = ',',
     ) -> Attachment:
         """
         Creates an attachment from its body or source.
@@ -168,7 +168,7 @@ class _Extras:
                 Can be of type 'bytes' for image mime type.
             source: The filepath of the source of the attachment.
             mime: The mime-type or extension of the attachment.
-            delimiter: The delimiter for CSV documents.
+            csv_delimiter: The csv_delimiter for CSV documents.
 
         Returns:
             An attachment instance.
@@ -192,7 +192,7 @@ class _Extras:
                 return Attachment.parse_body(body=body, mime=mime, report=self)
         if mime == Mime.SVG:
             return Attachment(body=body, source=source, mime=mime)
-        return Attachment.parse_body(body, mime, self.fx_indent, delimiter, self)
+        return Attachment.parse_body(body, mime, self.fx_indent, csv_delimiter, self)
 
     def save_binary_data(self, data: Optional[bytes | str], mime: Optional[Mime]) -> Optional[str]:
         """

@@ -54,8 +54,8 @@ class Extras:
         body: str | bytes | dict | list[str] | None = None,
         source: str | None = None,
         mime: Mime | str | None = None,
-        csv_delimiter: str = ',',
-        escape_html: bool = True
+        escape_html: bool = True,
+        csv_delimiter: str = ','
     ) -> None:
         """
         Adds a step with an attachment to the report.
@@ -69,7 +69,7 @@ class Extras:
                 Can be of type 'bytes' for image mime type.
             source: The filepath of the source of the attachment.
             mime: The mime type of the attachment.
-            csv_delimiter: The delimiter for CSV documents.
             escape_html: Whether to escape HTML characters in the comment.
+            csv_delimiter: The delimiter for CSV documents.
         """
-        self._extras.attach(comment, body, source, mime, csv_delimiter, escape_html)
+        self._extras.attach(comment, body, source, mime, escape_html, csv_delimiter)

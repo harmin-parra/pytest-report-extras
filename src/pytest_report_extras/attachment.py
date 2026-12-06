@@ -49,7 +49,7 @@ class Attachment:
         body: str | dict | list[str] | bytes,
         mime: Mime,
         indent: int = 4,
-        delimiter=',',
+        csv_delimiter=',',
         report=None
     ) -> Self:
         """
@@ -62,7 +62,7 @@ class Attachment:
                 Can be of type 'bytes' for image mime type.
             mime (Mime): The mime type.
             indent: The indent for XML, JSON and YAML attachments.
-            delimiter: The delimiter for CSV documents.
+            csv_delimiter: The csv_delimiter for CSV documents.
             report: The Extras report instance.
 
         Returns:
@@ -86,7 +86,7 @@ class Attachment:
             case Mime.YAML:
                 return _attachment_yaml(body, indent)
             case Mime.CSV:
-                return _attachment_csv(body, delimiter=delimiter)
+                return _attachment_csv(body, delimiter=csv_delimiter)
             case Mime.URI:
                 return _attachment_uri_list(body)
             case Mime.HTML:
