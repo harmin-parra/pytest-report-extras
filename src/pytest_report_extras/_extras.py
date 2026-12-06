@@ -65,8 +65,8 @@ class _Extras:
         comment: str,
         target,
         full_page: bool = True,
-        page_source: bool = False,
-        escape_html: bool = True
+        escape_html: bool = True,
+        page_source: bool = False
     ) -> None:
         """
         Adds a step with a screenshot to the report.
@@ -75,8 +75,8 @@ class _Extras:
             comment: The comment of the test step.
             target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
             full_page: Whether to take a full-page screenshot.
-            page_source: Whether to include the page source. Overrides the global `sources` fixture.
             escape_html: Whether to escape HTML characters in the comment.
+            page_source: Whether to include the webpage source.
 
         Raises:
             Exception: If the screenshot action raises an exception and self.last_screenshot = True.

@@ -42,6 +42,7 @@ class Extras:
             target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
             full_page: Whether to take a full-page screenshot.
             escape_html: Whether to escape HTML characters in the comment.
+            page_source: Whether to include the webpage source.
 
         Raises:
             Exception: If the screenshot action raises an exception and self.last_screenshot = True.

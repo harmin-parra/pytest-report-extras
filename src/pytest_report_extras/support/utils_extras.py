@@ -67,7 +67,7 @@ def save_data_and_get_uri(
         f.close()
         return f"{folder}{os.sep}{filename}"
     except OSError as error:
-        log_error(None, f"Error saving file into '{folder}' folder:", error)
+        log_error(f"Error saving file into '{folder}' folder:", error)
         raise
 
 
@@ -104,7 +104,7 @@ def copy_file_and_get_uri(
         shutil.copyfile(filepath, destination)
         return f"{folder}{os.sep}{filename}"
     except OSError as error:
-        log_error(None, f"Error copying file '{filepath}' into '{folder}' folder:", error)
+        log_error(f"Error copying file '{filepath}' into '{folder}' folder:", error)
         raise
 
 
