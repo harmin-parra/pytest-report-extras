@@ -151,8 +151,8 @@ report.attach
       body: str | bytes | dict | list[str] = None,
       source: str = None,
       mime: report.Mime | str = None,
-      csv_delimiter: str = ',',
       escape_html: bool = True
+      csv_delimiter: str = ',',
   )
 
 Add a step with attachment.
@@ -200,8 +200,8 @@ PARAMETERS:
   - ``report.Mime.OGV``, ``video/ogg`` or ``ogv``.
   - ``report.Mime.WEBM``, ``video/webm`` or ``webm``.
 
-* **csv_delimiter**: The delimiter of the CSV document attachments. Default value: `','`
 * **escape_html**: Whether to escape HTML characters in the comment. Deafult value: `True`
+* **csv_delimiter**: The delimiter of the CSV document attachments. Default value: `','`
 
 Marks
 -----
