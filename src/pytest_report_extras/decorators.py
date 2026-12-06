@@ -3,7 +3,8 @@ import pathlib
 import pytest
 import textwrap
 from typing import Literal, Optional
-from . import utils
+from .support import utils_extras as utils
+from .support.utils_pytest_hooks import get_scenario_steps
 from .link import Link
 from .status import Status
 
@@ -74,7 +75,7 @@ def get_description_row(item: pytest.Item) -> str:
         item.config.pluginmanager.has_plugin("pytest-bdd") and
         "_pytest_bdd_example" in item.fixturenames
     ):
-        description = f"{description[description.rindex(os.sep) + 1:]}\n\n{utils.get_scenario_steps(item)}"
+        description = f"{description[description.rindex(os.sep) + 1:]}\n\n{get_scenario_steps(item)}"
     if description is not None:
         row = (
             '</tr>'
@@ -151,7 +152,6 @@ def get_step_row(
     multimedia: str,
     source: str,
     attachment,
-    clazz_visibility_row: Optional[str] = None,
     clazz_color: Optional[str] = None
 ) -> str:
     """
@@ -162,7 +162,6 @@ def get_step_row(
         multimedia: The image, video or audio anchor element.
         source: The page source anchor element.
         attachment (Attachment): The attachment.
-        clazz_visibility_row: The CSS class to apply to the comment table row (<tr> tag).
         clazz_color: The CSS class to apply to the comment table cell (<td> tag).
 
     Returns:
@@ -171,9 +170,6 @@ def get_step_row(
     clazz_comment = f"extras_comment {clazz_color}" if clazz_color else "extras_comment"
     if comment is None:
         comment = ""
-    clazz_row = ""
-    if clazz_visibility_row is not None:
-        clazz_row = f'class="{clazz_visibility_row}"'
     if multimedia is not None:
         comment = decorate_comment(comment, clazz_comment)
         if attachment is not None and attachment.mime is not None:
@@ -190,14 +186,14 @@ def get_step_row(
         if source is not None:
             source = decorate_page_source(source)
             return (
-                f'<tr {clazz_row}>'
+                f'<tr>'
                 f'<td>{comment}</td>'
                 f'<td class="extras_td_multimedia"><div>{multimedia}<br>{source}</div></td>'
                 '</tr>'
             )
         else:
             return (
-                f'<tr {clazz_row}>'
+                f'<tr>'
                 f'<td>{comment}</td>'
                 f'<td class="extras_td_multimedia"><div>{multimedia}</div></td>'
                 '</tr>'
@@ -206,7 +202,7 @@ def get_step_row(
         comment = decorate_comment(comment, clazz_comment)
         comment += decorate_attachment(attachment)
         return (
-            f'<tr {clazz_row}>'
+            f'<tr>'
             f'<td colspan="2">{comment}</td>'
             '</tr>'
         )

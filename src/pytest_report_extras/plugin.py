@@ -1,9 +1,11 @@
 import importlib.util
 import pathlib
 import pytest
-from . import decorators, markers, utils
+from . import decorators, markers
 from .extras import Extras
 from .status import Status
+from .support import utils_pytest_hooks as utils
+from .support.utils_extras import is_package_installed
 
 
 #
@@ -15,12 +17,6 @@ def pytest_addoption(parser):
         type="string",
         default="all",
         help="The screenshots to include in the report. Accepted values: all, last, fail, none"
-    )
-    parser.addini(
-        "extras_sources",
-        type="bool",
-        default=False,
-        help="Whether to include webpage sources."
     )
     parser.addini(
         "extras_attachment_indent",
@@ -89,11 +85,6 @@ def _fx_indent(config):
     return config.getini("extras_attachment_indent")
 
 
-def _fx_sources(config):
-    """ Whether to include webpage sources in the report. """
-    return config.getini("extras_sources")
-
-
 def _fx_exception_verbosity(config):
     """ Verbosity level to display exception data. """
     value = config.getini("extras_exception_verbosity")
@@ -107,7 +98,6 @@ def _fx_exception_verbosity(config):
 def report(request):
     return Extras(
         _fx_screenshots(request.config),
-        _fx_sources(request.config),
         _fx_indent(request.config),
         _fx_html(request.config),
         _fx_allure(request.config)
@@ -221,14 +211,15 @@ def pytest_runtest_makereport(item, call):
 
     # Add extras for test execution
     if report.when == "call":
+        fixture_requested: bool = True if "report" in item.fixturenames else False
         # Get the 'report' fixture or initialize it if it was not declared in test signature
         if "request" in item.fixturenames:
             feature_request = item.funcargs["request"]
             fx_report: Extras = feature_request.getfixturevalue("report")
         else:
             # Let's manually instantiate the 'report' fixture
-            fx_report: Extras = Extras(None, "none", False, 4, None)
-        target = fx_report.target
+            fx_report: Extras = Extras("none", 4, None, None)
+        fx_report = fx_report._extras
 
         # Set test status variables
         status = _calculate_status(report)
@@ -241,8 +232,9 @@ def pytest_runtest_makereport(item, call):
         if executing_pytest_html:
 
             # Verify integrity of 'report' fixture internal lists
-            if not utils.check_lists_length(report, fx_report):
+            if not utils.check_lists_length(fx_report):
                 extras.append(pytest_html.extras.html(f'<table class="extras_header">{header}</table>'))
+                report.extras = extras
                 return
 
             # Add steps in the report
@@ -254,44 +246,43 @@ def pytest_runtest_makereport(item, call):
                     fx_report.attachments[i],
                 )
 
-        clazz_visibility_row = None
         # Add screenshot for last step
-        if fx_screenshots == "last" and failure is False and target is not None:
+        if fx_screenshots == "last" and failure is False and fixture_requested:
+            last_step_added: bool = False
             try:
-                fx_report._last_screenshot("Last screenshot", target)
+                last_step_added = fx_report.add_last_screenshot("Last screenshot")
             except Exception as error:
-                clazz_visibility_row = "visibility_last_scr_error"
-                utils.log_error(report, "Error gathering screenshot", error)
-            if executing_pytest_html:
+                last_step_added = True
+                fx_report.attach("Error gathering last screenshot", None, None, None)
+            if executing_pytest_html and last_step_added:
                 steps += decorators.get_step_row(
                     fx_report.comments[-1],
                     fx_report.multimedia[-1],
                     fx_report.sources[-1],
                     fx_report.attachments[-1],
-                    clazz_visibility_row
                 )
 
         # Add screenshot for test failure/skip
-        if fx_screenshots != "none" and failure and target is not None:
-            comment = "Last screenshot"
+        if fx_screenshots != "none" and failure and fixture_requested:
+            last_step_added: bool = False
+            comment_end = ""
             if status == Status.FAILED:
-                comment += " before failure"
+                comment_end = " after failure"
             if status == Status.XFAILED:
-                comment += " before xfailure"
+                comment_end = " after xfailure"
             if status == Status.SKIPPED:
-                comment += " before skip"
+                comment_end = " after skip"
             try:
-                fx_report._last_screenshot(comment, target)
+                last_step_added = fx_report.add_last_screenshot("Last screenshot" + comment_end)
             except Exception as error:
-                clazz_visibility_row = "visibility_last_scr_error"
-                utils.log_error(report, "Error gathering screenshot", error)
-            if executing_pytest_html:
+                last_step_added = True
+                fx_report.attach("Error gathering last screenshot" + comment_end, None, None, None)
+            if executing_pytest_html and last_step_added:
                 steps += decorators.get_step_row(
                     fx_report.comments[-1],
                     fx_report.multimedia[-1],
                     fx_report.sources[-1],
                     fx_report.attachments[-1],
-                    clazz_visibility_row,
                     f"extras_color_{status}"
                 )
 
@@ -313,7 +304,7 @@ def pytest_runtest_makereport(item, call):
 #
 # Pytest-html Hooks
 #
-if importlib.util.find_spec("html") and utils.is_package_installed("pytest-html"):
+if importlib.util.find_spec("html") and is_package_installed("pytest-html"):
     def pytest_html_report_title(report):
         report.title = report.config.getini("extras_title")
 
@@ -322,6 +313,12 @@ if importlib.util.find_spec("html") and utils.is_package_installed("pytest-html"
 # Auxiliary function
 #
 def _calculate_status(report: pytest.TestReport) -> Status:
+    """
+    Calculate the real status of a test as Status enum.
+    This is done to avoid the default pytest behavior of flagging:
+        - xfailed tests as skipped
+        - xpassed tests as passed.
+    """
     status = Status.UNKNOWN
     xfail = hasattr(report, "wasxfail")
     if report.failed:

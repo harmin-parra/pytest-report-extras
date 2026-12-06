@@ -1,4 +1,5 @@
-import re
+import os
+from pathlib import Path
 from enum import StrEnum
 from typing import Optional, Self
 
@@ -26,10 +27,13 @@ class Mime(StrEnum):
     MP4 = "video/mp4"
     OGV = "video/ogg"
     WEBM = "video/webm"
+    UNSUPPORTED = "unsupported"
 
     @staticmethod
     def is_supported(mime: Optional[str]) -> bool:
         """ Whether a mime-type is supported by this plugin. """
+        if mime == Mime.UNSUPPORTED:
+            return False
         return mime in (
             Mime.JSON, Mime.XML, Mime.YAML,
             Mime.MP3, Mime.OGA,
@@ -46,13 +50,14 @@ class Mime(StrEnum):
     @staticmethod
     def get_extension(mime: Optional[str]) -> Optional[str]:
         """
-        Returns the associated extension of a mime-type.
+        Returns the associated extension of a mime-type or filename.
         
         Args:
             mime: It can be a mime-type (e.g., text/html) or a filename (e.g., photo.jpg).
         """
         if mime in (None, Mime.URI):
             return None
+        # mime is a mime-type
         match mime:
             case Mime.TEXT:
                 return "txt"
@@ -67,11 +72,10 @@ class Mime(StrEnum):
         if Mime.is_supported(mime):
             return mime[mime.index('/') + 1:]
         else:
-            matcher = re.search(r"[./](?!.*[./])", mime)
-            if matcher:
-                return mime[matcher.start() + 1:]
-            else:
-                return mime
+            # mime is a filename. Get the extension
+            ext = Path(mime).suffix.lstrip('.').replace("yml", "yaml")
+            return None if not ext else ext
+        return None
 
     @staticmethod
     def is_image(mime: Optional[str]) -> bool:
@@ -111,46 +115,53 @@ class Mime(StrEnum):
         return not Mime.is_multimedia(mime)
 
     @classmethod
-    def get_mime(cls, value: Optional[str]) -> Optional[Self | str]:
+    def get_mime(cls, value: Optional[str]) -> Optional[Self]:
         """
-        Returns A Mime enum or an extension.
+        Returns a Mime enum.
 
         Args:
-            value: A mime-type, an extension or a filename.
+            value: Can be:
+                - a mime-type (image/png)
+                - an extension (xml)
+                - a filename (/path/to/file.json).
 
         Returns:
-            The Mime enum if the mime-type is supported, otherwise returns the detected extension.
+            The Mime enum if the mime-type is supported,
+            otherwise returns either None or Mime.UNKNOWN
         """
         if value is None or not isinstance(value, str):
             return None
         value = value.lower()
-        # value is a mime-type
-        if value == "text/xml":
-            return cls("application/xml")
         # value is an extension
-        if value in ("text", "txt"):
-            return cls("text/plain")
-        if value == "svg":
-            return cls("image/svg+xml")
-        if value == "uri":
-            return cls("text/uri-list")
-        if value in ("json", "xml", "yaml"):
-            return cls("application/" + value)
-        if value == "yml":
-            return cls("application/yaml")
-        if value in ("bmp", "gif", "jpeg", "png"):
-            return cls("image/" + value)
-        if value in ("csv", "html", "plain"):
-            return cls("text/" + value)
-        if value in ("mp4", "ogv", "webm"):
-            return cls("video/" + value)
-        if value in ("mpeg", "oga"):
-            return cls("audio/" + value)
-        if value == "mp3":
-            return cls("audio/mpeg")
-        if '/' in value:
+        if not any(char in value for char in ('.', '/', os.sep)):
+            if value in ("text", "txt"):
+                return cls("text/plain")
+            if value == "svg":
+                return cls("image/svg+xml")
+            if value == "uri":
+                return cls("text/uri-list")
+            if value in ("json", "xml", "yaml"):
+                return cls("application/" + value)
+            if value == "yml":
+                return cls("application/yaml")
+            if value in ("bmp", "gif", "jpeg", "png"):
+                return cls("image/" + value)
+            if value in ("csv", "html", "plain"):
+                return cls("text/" + value)
+            if value in ("mp4", "ogv", "webm"):
+                return cls("video/" + value)
+            if value in ("mpeg", "oga"):
+                return cls("audio/" + value)
+            if value == "mp3":
+                return cls("audio/mpeg")
+            return Mime.UNSUPPORTED
+        # value is a mime-type
+        if '/' in value and '.' not in value:
+            if value == "text/xml":
+                return cls("application/xml")
             try:
                 return cls(value)
             except ValueError:
-                pass
-        return Mime.get_extension(value)
+                return Mime.UNSUPPORTED
+        # mime is a filename
+        return Mime.get_mime(Mime.get_extension(value))

@@ -26,14 +26,6 @@ Accepted values:
 
 * ``none``: Exclude all screenshots in the report.
 
-.. confval:: extras_sources
-
-   TYPE: ``bool``
-
-   DEFAULT VALUE: ``False``
-
-Whether to include gathered webpage sources in the report.
-
 .. confval:: extras_attachment_indent
 
    TYPE: ``int``
@@ -131,7 +123,6 @@ report.screenshot
       comment: str,
       target: WebDriver | WebElement | Page | Locator = None,
       full_page: bool = True,
-      page_source: bool = False,
       escape_html: bool = True
   )
 
@@ -148,7 +139,6 @@ PARAMETERS:
   * ``Page`` or ``Locator`` when using Playwright.
 
 * **full_page**: Whether to take a full page screenshot.
-* **page_source**: Whether to include the webpage HTML source.
 * **escape_html**: Whether to escape HTML characters in the comment.
 
 report.attach
@@ -158,9 +148,9 @@ report.attach
 
   attach(
       comment: str,
-      body: str | bytes | dict | list[str] | None = None,
-      source: str | None = None,
-      mime: report.Mime | str | None = None,
+      body: str | bytes | dict | list[str] = None,
+      source: str = None,
+      mime: report.Mime | str = None,
       csv_delimiter: str = ',',
       escape_html: bool = True
   )
@@ -277,7 +267,6 @@ Sample ``pytest.ini`` file
 
   extras_attachment_indent = 4
   extras_screenshots = all
-  extras_sources = False
   extras_issue_link_pattern = http://bugtracker.com/{}
   extras_tms_link_pattern = http://tms.com/tests/{}
   extras_links_column = all

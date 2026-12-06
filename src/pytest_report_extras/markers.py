@@ -80,7 +80,7 @@ def add_links(
 
     Args:
         item : The test item.
-        extras (List[pytest_html.extras.extra]): The test extras.
+        extras (list[pytest_html.extras.extra]): The test report extra list.
         links: The links to add.
         fx_html: The report_html fixture.
         fx_allure The report_allure fixture.

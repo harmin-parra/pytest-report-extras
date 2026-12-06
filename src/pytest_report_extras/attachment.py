@@ -7,7 +7,8 @@ import re
 import xml.dom.minidom as xdom
 import yaml
 from typing import List, Optional, Self
-from . import decorators, utils
+from . import decorators
+from .support import utils_extras as utils
 from .mime import Mime
 
 
@@ -121,14 +122,14 @@ class Attachment:
         if Mime.is_unsupported(mime):
             try:
                 inner_html = decorators.decorate_uri(
-                    utils.copy_file_and_get_link(report.fx_html, source, Mime.get_extension(mime), "downloads")
+                    utils.copy_file_and_get_uri(report.fx_html, source, Mime.get_extension(mime), "downloads")
                 )
                 return Attachment(source=source, inner_html=inner_html)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
         elif mime == Mime.HTML:
             try:
-                inner_html = utils.copy_file_and_get_link(report.fx_html, source, "html", "sources")
+                inner_html = utils.copy_file_and_get_uri(report.fx_html, source, "html", "sources")
                 return Attachment(source=source, mime=Mime.HTML, inner_html=inner_html)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
@@ -167,13 +168,13 @@ def _attachment_json(text: str | dict, indent: int = 4) -> Attachment:
     """
     if not isinstance(text, (str, dict)):
         error_msg = f"Error parsing JSON body of type {type(text)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     try:
         text = json.loads(text) if isinstance(text, str) else text
         return Attachment(body=json.dumps(text, indent=indent), mime=Mime.JSON)
     except Exception as error:
-        utils.log_error(None, "Error formatting JSON:", error)
+        utils.log_error("Error formatting JSON:", error)
         return Attachment(body=str(text), mime=Mime.TEXT, error=f"Error formatting JSON:\n{error}")
 
 
@@ -183,7 +184,7 @@ def _attachment_xml(text: str, indent: int = 4) -> Attachment:
     """
     if not isinstance(text, str):
         error_msg = f"Error parsing XML body of type {type(text)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     try:
         result = (xdom.parseString(re.sub(r"\n\s+", '',  text).replace('\n', ''))
@@ -191,7 +192,7 @@ def _attachment_xml(text: str, indent: int = 4) -> Attachment:
         result = '\n'.join(line for line in result.splitlines() if not re.match(r"^\s*<!--.*?-->\s*\n*$", line))
         return Attachment(body=result, mime=Mime.XML)
     except Exception as error:
-        utils.log_error(None, "Error formatting XML:", error)
+        utils.log_error("Error formatting XML:", error)
         return Attachment(body=str(text), mime=Mime.TEXT, error=f"Error formatting XML:\n{error}")
 
 
@@ -201,13 +202,13 @@ def _attachment_yaml(text: str, indent: int = 4) -> Attachment:
     """
     if not isinstance(text, str):
         error_msg = f"Error parsing YAML body of type {type(text)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     try:
         text = yaml.safe_load(text)
         return Attachment(body=yaml.dump(text, indent=indent), mime=Mime.YAML)
     except Exception as error:
-        utils.log_error(None, "Error formatting YAML:", error)
+        utils.log_error("Error formatting YAML:", error)
         return Attachment(body=str(text), mime=Mime.TEXT, error=f"Error formatting YAML:\n{error}")
 
 
@@ -217,7 +218,7 @@ def _attachment_txt(text: str) -> Attachment:
     """
     if not isinstance(text, str):
         error_msg = f"Error parsing text body of type {type(text)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     return Attachment(body=text, mime=Mime.TEXT)
 
@@ -228,7 +229,7 @@ def _attachment_csv(text: str, delimiter=',') -> Attachment:
     """
     if not isinstance(text, str):
         error_msg = f"Error parsing csv body of type {type(text)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     try:
         f = io.StringIO(text)
@@ -245,7 +246,7 @@ def _attachment_csv(text: str, delimiter=',') -> Attachment:
         inner_html += "</table>"
         return Attachment(body=text, mime=Mime.CSV, inner_html=inner_html)
     except Exception as error:
-        utils.log_error(None, "Error formatting CSV:", error)
+        utils.log_error("Error formatting CSV:", error)
         return Attachment(body=str(text), mime=Mime.TEXT, error=f"Error formatting CSV:\n{error}")
 
 
@@ -255,7 +256,7 @@ def _attachment_uri_list(text: str | list[str]) -> Attachment:
     """
     if not isinstance(text, (str, list)):
         error_msg = f"Error parsing uri-list body of type {type(text)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     try:
         uri_list = None
@@ -273,7 +274,7 @@ def _attachment_uri_list(text: str | list[str]) -> Attachment:
         inner_html = decorators.decorate_uri_list(uri_list)
         return Attachment(body=body, mime=Mime.URI, inner_html=inner_html)
     except Exception as error:
-        utils.log_error(None, "Error parsing uri list:", error)
+        utils.log_error("Error parsing uri list:", error)
         return Attachment(error=f"Error parsing uri list.\n{error}")
 
 
@@ -283,13 +284,13 @@ def _attachment_image(data: bytes | str, mime: str) -> Attachment:
     """
     if not isinstance(data, (str, bytes)):
         error_msg = f"Error parsing image body of type {type(data)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     if isinstance(data, str):
         try:
             data = base64.b64decode(data)
         except Exception as error:
-            utils.log_error(None, "Error parsing image bytes:", error)
+            utils.log_error("Error parsing image bytes:", error)
             return Attachment(error=f"Error parsing image bytes.\n{error}")
     return Attachment(body=data, mime=mime)
 
@@ -300,13 +301,13 @@ def _attachment_video(data: bytes | str, mime: str) -> Attachment:
     """
     if not isinstance(data, (str, bytes)):
         error_msg = f"Error parsing video body of type {type(data)}"
-        utils.log_error(None, error_msg)
+        utils.log_error(error_msg)
         return Attachment(error=error_msg)
     if isinstance(data, str):
         try:
             data = base64.b64decode(data)
         except Exception as error:
-            utils.log_error(None, "Error parsing video bytes:", error)
+            utils.log_error("Error parsing video bytes:", error)
             return Attachment(error=f"Error parsing video bytes.\n{error}")
     return Attachment(body=data, mime=mime)
 
@@ -319,7 +320,7 @@ def _attachment_html(text: str, report) -> Attachment:
     mime = Mime.HTML
     if report.fx_html:
         try:
-            inner_html = utils.save_data_and_get_link(report.fx_html, text, "html", "sources")
+            inner_html = utils.save_data_and_get_uri(report.fx_html, text, "html", "sources")
         except OSError as error:
             return Attachment(error=f"Error saving HTML attachment.\n{error}")
     return Attachment(body=text, mime=mime, inner_html=inner_html)
@@ -329,7 +330,7 @@ def _attachment_unsupported(text: str, mime, report) -> Attachment:
     inner_html = None
     if report.fx_html:
         inner_html = decorators.decorate_uri(
-            utils.save_data_and_get_link(report.fx_html, text, Mime.get_extension(mime), "downloads")
+            utils.save_data_and_get_uri(report.fx_html, text, Mime.get_extension(mime), "downloads")
         )
         if inner_html == '':
             return Attachment(error="Error saving attachment.\n")

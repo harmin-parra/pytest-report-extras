@@ -3,6 +3,17 @@ Changelog
 =========
 
 
+2.0.0
+=====
+
+Changes
+-------
+
+- ``extras_sources`` option has been removed.
+
+- Internal architectural changes to improve software code quality and maintenability. 
+
+
 1.3.9
 =====
 
