@@ -32,9 +32,7 @@ class Mime(StrEnum):
     @staticmethod
     def is_supported(mime: Optional[str]) -> bool:
         """ Whether a mime-type is supported by this plugin. """
-        if mime == Mime.UNSUPPORTED:
-            return False
-        return mime in (
+        return mime != Mime.UNSUPPORTED and mime in (
             Mime.JSON, Mime.XML, Mime.YAML,
             Mime.MP3, Mime.OGA,
             Mime.BMP, Mime.GIF, Mime.JPEG, Mime.PNG, Mime.SVG,
@@ -75,7 +73,6 @@ class Mime(StrEnum):
             # mime is a filename. Get the extension
             ext = Path(mime).suffix.lstrip('.').replace("yml", "yaml")
             return None if not ext else ext
-        return None
 
     @staticmethod
     def is_image(mime: Optional[str]) -> bool:
@@ -127,7 +124,7 @@ class Mime(StrEnum):
 
         Returns:
             The Mime enum if the mime-type is supported,
-            otherwise returns either None or Mime.UNKNOWN
+            otherwise returns either None or Mime.UNSUPPORTED
         """
         if value is None or not isinstance(value, str):
             return None

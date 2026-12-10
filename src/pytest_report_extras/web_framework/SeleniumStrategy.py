@@ -6,7 +6,7 @@ from .interface import WebFramework
 class SeleniumStrategy(WebFramework):
     """ Implementation of the WebFramework interface for Selenium. """
 
-    def update_target(self, target)-> None:
+    def update_target(self, target) -> None:
         from selenium.webdriver.remote.webdriver import WebDriver
         if isinstance(target, WebDriver):
             self.target = target
@@ -14,8 +14,8 @@ class SeleniumStrategy(WebFramework):
     def get_screenshot(
         self,
         target,
-        full_page: bool,
-        page_source: bool
+        full_page: bool = True,
+        page_source: bool = False,
     ) -> tuple[bytes, Optional[str]]:
         """
         Returns the screenshot in PNG format as bytes and the webpage source.
@@ -47,7 +47,7 @@ class SeleniumStrategy(WebFramework):
                 else:
                     if type(target) in (WebDriver_Chrome, WebDriver_Chromium, WebDriver_Edge):
                         try:
-                            image = self._get_full_page_screenshot_chromium(target)
+                            image = _get_full_page_screenshot_chromium(target)
                         except Exception:
                             image = target.get_screenshot_as_png()
             else:
@@ -58,24 +58,25 @@ class SeleniumStrategy(WebFramework):
 
         return image, source
 
-    def _get_full_page_screenshot_chromium(self, driver) -> bytes:
-        """ Returns the full-page screenshot in PNG format as bytes when using the Chromium WebDriver. """
-        # get window size
-        page_rect = driver.execute_cdp_cmd("Page.getLayoutMetrics", {})
-        # parameters needed for full page screenshot
-        # note we are setting the width and height of the viewport to screenshot, same as the site's content size
-        screenshot_config = {
-            "captureBeyondViewport": True,
-            "fromSurface": True,
-            "format": "png",
-            "clip": {
-                "x": 0,
-                "y": 0,
-                "width": page_rect["contentSize"]["width"],
-                "height": page_rect["contentSize"]["height"],
-                "scale": 1,
-            },
-        }
-        # Dictionary with 1 key: data
-        base_64_png = driver.execute_cdp_cmd("Page.captureScreenshot", screenshot_config)
-        return base64.urlsafe_b64decode(base_64_png["data"])
+
+def _get_full_page_screenshot_chromium(driver) -> bytes:
+    """ Returns the full-page screenshot in PNG format as bytes when using the Chromium WebDriver. """
+    # get window size
+    page_rect = driver.execute_cdp_cmd("Page.getLayoutMetrics", {})
+    # parameters needed for full page screenshot
+    # note we are setting the width and height of the viewport to screenshot, same as the site's content size
+    screenshot_config = {
+        "captureBeyondViewport": True,
+        "fromSurface": True,
+        "format": "png",
+        "clip": {
+            "x": 0,
+            "y": 0,
+            "width": page_rect["contentSize"]["width"],
+            "height": page_rect["contentSize"]["height"],
+            "scale": 1,
+        },
+    }
+    # Dictionary with 1 key: data
+    base_64_png = driver.execute_cdp_cmd("Page.captureScreenshot", screenshot_config)
+    return base64.urlsafe_b64decode(base_64_png["data"])

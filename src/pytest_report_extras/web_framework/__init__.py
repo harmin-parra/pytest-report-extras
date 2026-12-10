@@ -2,7 +2,7 @@ from typing import Optional
 from .interface import WebFramework
 from .PlaywrightStrategy import PlaywrightStrategy
 from .SeleniumStrategy import SeleniumStrategy
-from ..utils import is_package_installed
+from ..support.utils_extras import is_package_installed
 
 
 def get_web_framework_strategy(target) -> Optional[WebFramework]:

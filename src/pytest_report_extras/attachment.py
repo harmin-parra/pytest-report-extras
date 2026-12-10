@@ -252,7 +252,7 @@ def _attachment_csv(text: str, delimiter=',') -> Attachment:
 
 def _attachment_uri_list(text: str | list[str]) -> Attachment:
     """
-    Returns an attachment object with a uri list.
+    Returns an attachment object with an uri list.
     """
     if not isinstance(text, (str, list)):
         error_msg = f"Error parsing uri-list body of type {type(text)}"

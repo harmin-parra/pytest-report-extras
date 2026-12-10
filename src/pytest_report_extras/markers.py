@@ -83,7 +83,7 @@ def add_links(
         extras (list[pytest_html.extras.extra]): The test report extra list.
         links: The links to add.
         fx_html: The report_html fixture.
-        fx_allure The report_allure fixture.
+        fx_allure: The report_allure fixture.
         fx_links_column: The links_column fixture.
     """
     pytest_html = item.config.pluginmanager.getplugin("html")

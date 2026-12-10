@@ -13,7 +13,7 @@ class WebFramework(Protocol):
 
     def get_target(self):
         """ Return the last WebDriver or Page object used before to take a screenshot. """
-        return self.target;
+        return self.target
 
     def update_target(self, target) -> None:
         """ Whether a WebDriver or Page object have been used before to take a screenshot. """

@@ -50,16 +50,22 @@ def get_status_row(
     if reason != "":
         return (
             '<tr class="visibility_status">'
-            f'<td style="border: 0px"><span class="extras_status extras_status_{status}">{status.capitalize()}</span></td>'
+            '<td style="border: 0px">'
+            f'    <span class="extras_status extras_status_{status}">{status.capitalize()}</span>'
+            '</td>'
             '<td class="extras_header_separator" style="border: 0px"></td>'
             '<td style="border: 0px; width: 60px" class="extras_status_reason">Reason: </td>'
-            f'<td style="border: 0px" class="extras_status_reason"><pre class="extras_header_block">{reason}</pre></td>'
+            '<td style="border: 0px" class="extras_status_reason">'
+            f'    <pre class="extras_header_block">{reason}</pre>'
+            '</td>'
             '</tr>'
         )
     else:
         return (
             '<tr class="visibility_status">'
-            f'<td style="border: 0px"><span class="extras_status extras_status_{status}">{status.capitalize()}</span></td>'
+            '<td style="border: 0px">'
+            f'    <span class="extras_status extras_status_{status}">{status.capitalize()}</span>'
+            '</td>'
             '</tr>'
         )
 
@@ -341,7 +347,7 @@ def decorate_page_source(filename: Optional[str]) -> str:
 
 
 def decorate_uri(uri: Optional[str]) -> str:
-    """ Applies CSS class to a uri anchor element. """
+    """ Applies CSS class to an uri anchor element. """
     if uri in (None, ''):
         return ""
     if uri.startswith("downloads"):
@@ -414,4 +420,8 @@ def decorate_attachment(attachment) -> str:
         if attachment.body == "" and attachment.error == "":
             return ""
         else:
-            return f'<pre class="{clazz_pre} extras_attachment_block">{attachment.error}{utils.escape_html(attachment.body)}</pre>'
+            return (
+                f'<pre class="{clazz_pre} extras_attachment_block">'
+                f'    {attachment.error}{utils.escape_html(attachment.body)}'
+                '</pre>'
+            )

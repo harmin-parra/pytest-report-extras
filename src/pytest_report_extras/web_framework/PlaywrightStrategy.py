@@ -5,7 +5,7 @@ from .interface import WebFramework
 class PlaywrightStrategy(WebFramework):
     """ Implementation of the WebFramework interface for Playwright. """
 
-    def update_target(self, target)-> None:
+    def update_target(self, target) -> None:
         from playwright.sync_api import Page
         if isinstance(target, Page):
             self.target = target
@@ -13,8 +13,8 @@ class PlaywrightStrategy(WebFramework):
     def get_screenshot(
         self,
         target,
-        full_page: bool,
-        page_source: bool
+        full_page: bool = True,
+        page_source: bool = False,
     ) -> tuple[bytes, Optional[str]]:
         """
         Returns the screenshot in PNG format as bytes and the webpage source.

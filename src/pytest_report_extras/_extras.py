@@ -34,7 +34,7 @@ class _Extras:
         self.sources: list[Optional[str]] = []
         self.attachments: list[Optional[Attachment]] = []
         self.target = None
-        self.web_framework: WebFramework = None
+        self.web_framework: Optional[WebFramework] = None
         self.fx_screenshots = screenshots
         self.fx_indent = indent
         self.fx_html = report_html
@@ -155,7 +155,7 @@ class _Extras:
         self,
         body: Optional[str | dict | list[str] | bytes] = None,
         source: Optional[str] = None,
-        mime: Optional[str] = None,
+        mime: Optional[Mime] = None,
         csv_delimiter: str = ',',
     ) -> Attachment:
         """
@@ -167,7 +167,7 @@ class _Extras:
                 Can be of type 'list[str]' for uri-list mime type.
                 Can be of type 'bytes' for image mime type.
             source: The filepath of the source of the attachment.
-            mime: The mime-type or extension of the attachment.
+            mime: The mime-type of the attachment.
             csv_delimiter: The csv_delimiter for CSV documents.
 
         Returns:

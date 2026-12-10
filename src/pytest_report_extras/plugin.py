@@ -2,7 +2,7 @@ import importlib.util
 import pathlib
 import pytest
 from . import decorators, markers
-from .extras import Extras
+from .extras import Extras, _Extras
 from .status import Status
 from .support import utils_pytest_hooks as utils
 from .support.utils_extras import is_package_installed
@@ -215,11 +215,11 @@ def pytest_runtest_makereport(item, call):
         # Get the 'report' fixture or initialize it if it was not declared in test signature
         if "request" in item.fixturenames:
             feature_request = item.funcargs["request"]
-            fx_report: Extras = feature_request.getfixturevalue("report")
+            _fx_report: Extras = feature_request.getfixturevalue("report")
         else:
             # Let's manually instantiate the 'report' fixture
-            fx_report: Extras = Extras("none", 4, None, None)
-        fx_report = fx_report._extras
+            _fx_report: Extras = Extras("none", 4, None, None)
+        fx_report: _Extras = _fx_report._extras
 
         # Set test status variables
         status = _calculate_status(report)
@@ -251,7 +251,7 @@ def pytest_runtest_makereport(item, call):
             last_step_added: bool = False
             try:
                 last_step_added = fx_report.add_last_screenshot("Last screenshot")
-            except Exception as error:
+            except Exception:
                 last_step_added = True
                 fx_report.attach("Error gathering last screenshot", None, None, None)
             if executing_pytest_html and last_step_added:
@@ -274,7 +274,7 @@ def pytest_runtest_makereport(item, call):
                 comment_end = " after skip"
             try:
                 last_step_added = fx_report.add_last_screenshot("Last screenshot" + comment_end)
-            except Exception as error:
+            except Exception:
                 last_step_added = True
                 fx_report.attach("Error gathering last screenshot" + comment_end, None, None, None)
             if executing_pytest_html and last_step_added:
