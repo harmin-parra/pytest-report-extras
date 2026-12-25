@@ -1,6 +1,7 @@
 import importlib.util
 import pathlib
 import pytest
+import sys
 from . import decorators, markers
 from .extras import Extras, _Extras
 from .status import Status
@@ -132,6 +133,13 @@ def pytest_sessionstart(session):
     fx_html = _fx_html(config)
     if fx_html is not None:
         utils.create_assets(fx_html)
+    """ Verify incompatible modules """
+    if is_package_installed("allure-pytest-bdd"):
+        message = (
+            "\n'allure-pytest-bdd' module is not supported by pytest-report-extras.\n"
+            "Please uninstall it and install 'allure-pytest' instead.\n"
+        )
+        print(message, file=sys.stderr)
 
 
 @pytest.hookimpl()

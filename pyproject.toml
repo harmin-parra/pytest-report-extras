@@ -15,8 +15,11 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
     'pytest >= 8.4.0',
+    'beautifulsoup4 >= 4.13.0',
+    'markdown >= 3.11.4',
     'pyyaml >= 6.0.2',
-    'beautifulsoup4 >= 4.13.0'
+    'pygments >= 2.20',
+    'pymdown-extensions >= 14.0.1'
 ]
 classifiers = [
     "Framework :: Pytest",

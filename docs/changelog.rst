@@ -6,11 +6,16 @@ Changelog
 2.0.0
 =====
 
+Features
+--------
+
+- Support for attachments of mime type: ``application/pdf`` and ``text/markdown``.
+- New ``report.comment`` method to add step containing a single comment.
+
 Changes
 -------
 
 - ``extras_sources`` option has been removed.
-
 - Internal architectural changes to improve software code quality and maintenability. 
 
 
@@ -194,7 +199,7 @@ Feature
 Feature
 -------
 
-- Support for attachments of mime type: ``image/bmp``, ``image/gif``, ``image/jpeg``, ``image/png`` and ``image/svg+xml``
+- Support for attachments of mime type: ``image/bmp``, ``image/gif``, ``image/jpeg``, ``image/png`` and ``image/svg+xml``.
 
 Bug fixes
 ---------
@@ -211,7 +216,7 @@ Features
 
 - Posibility to add links to the tests report.
 - New INI option to customize the indentation of XML, JSON and YAML attachments.
-- Support for attachments of mime type: ``text/csv``, ``text/html``  and ``text/uri-list``
+- Support for attachments of mime type: ``text/csv``, ``text/html``  and ``text/uri-list``.
 
 Change
 ------

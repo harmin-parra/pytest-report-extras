@@ -6,10 +6,14 @@ Requirements
 ------------
 
 The plugin requires Python version 3.11 or higher.
+The following modules are automatically installed:
 
 * ``pytest >= 8.4.0``
-* ``pyyaml >= 6.0.2``
 * ``beautifulsoup4 >= 4.13.0``
+* ``markdown >= 3.11.4``
+* ``pyyaml >= 6.0.2``
+* ``pygments >= 2.20'``
+* ``pymdown-extensions >= 14.0.1``
 
 
 Optional modules
@@ -30,4 +34,3 @@ Installing pytest-report-extras
 .. code-block:: bash
 
   $ pip install pytest-report-extras
-

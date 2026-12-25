@@ -26,6 +26,20 @@ class Extras:
         self._extras = _Extras(screenshots, indent, report_html, report_allure)
         self.Mime = Mime
 
+    def comment(
+        self,
+        comment: str,
+        escape_html: bool = True
+    ) -> None:
+        """
+        Adds a step with a comment to the report.
+
+        Args:
+            comment: The comment of the test step.
+            escape_html: Whether to escape HTML characters in the comment.
+        """
+        self._extras.comment(comment, escape_html)
+
     def screenshot(
         self,
         comment: str,

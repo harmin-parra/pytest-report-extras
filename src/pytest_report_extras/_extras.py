@@ -6,6 +6,7 @@ from .support import utils_extras as utils
 from .attachment import Attachment
 from .web_framework.interface import WebFramework
 from .mime import Mime
+from ._mime import _Mime
 from .web_framework import get_web_framework_strategy
 
 
@@ -60,6 +61,22 @@ class _Extras:
             len(self.multimedia) == len(self.comments)
         )
 
+    def comment(
+        self,
+        comment: str,
+        escape_html: bool = True
+    ) -> None:
+        """
+        Adds a step with a comment to the report.
+
+        Args:
+            comment: The comment of the test step.
+            escape_html: Whether to escape HTML characters in the comment.
+        """
+        if self.fx_allure is None and self.fx_html is None:
+            return
+        self.add_extra(comment, None, None, escape_html)
+
     def screenshot(
         self,
         comment: str,
@@ -97,7 +114,7 @@ class _Extras:
                     self.comments.append(comment)
                     self.multimedia.append(utils.error_screenshot)
                     self.sources.append(None)
-                    self.attachments.append(None)
+                    self.attachments.append(Attachment(None, None, _Mime.PNG, None))
                     utils.log_error("Error gathering screenshot", error)
                     return
                 else:
@@ -108,7 +125,7 @@ class _Extras:
         if image is None:  # A comment alone
             self.add_extra(comment, None, None, escape_html)
         else:
-            self.add_extra(comment, source, Attachment(image, None, Mime.PNG, None), escape_html)
+            self.add_extra(comment, source, Attachment(image, None, _Mime.PNG, None), escape_html)
 
     def attach(
         self,
@@ -134,28 +151,32 @@ class _Extras:
             escape_html: Whether to escape HTML characters in the comment.
             csv_delimiter: The delimiter for CSV documents.
         """
+        _mime: _Mime = None
         if self.fx_allure is None and self.fx_html is None:
             return
-        if body is None and source is None and mime is None:
+        if body is None and source is None:
             if comment is not None:  # A comment alone
-                attachment = Attachment(body="", mime=Mime.TEXT)
-            else:
                 attachment = None
-        else:
-            if body is not None and mime is None:
-                attachment = Attachment(error="Mime is required for attachments with body")
-            elif body is None and source is None and mime is not None:
-                attachment = Attachment(error="Attachment body or source is None")
             else:
-                mime = Mime.get_mime(source if mime is None else mime)
-                attachment = self.build_attachment(body, source, mime, csv_delimiter)
+                attachment = Attachment(error="Attachment comment, body and source are None")
+        elif body is not None and source is not None:
+            attachment = Attachment(error="Attachment body and source cannot be simultaneously set")
+        else:
+            if mime is None:
+                if body is not None:
+                    _mime = _Mime.TEXT
+                else:
+                    _mime = _Mime.get_mime_from_filename(source)
+            else:
+                _mime = _Mime.get_mime(mime)
+            attachment = self.build_attachment(body, source, _mime, csv_delimiter)
         self.add_extra(comment, None, attachment, escape_html)
 
     def build_attachment(
         self,
         body: Optional[str | dict | list[str] | bytes] = None,
         source: Optional[str] = None,
-        mime: Optional[Mime] = None,
+        mime: _Mime = None,
         csv_delimiter: str = ',',
     ) -> Attachment:
         """
@@ -174,9 +195,9 @@ class _Extras:
             An attachment instance.
         """
         if source is not None:
-            if mime == Mime.HTML or Mime.is_unsupported(mime):
+            if mime in (Mime.HTML, Mime.PDF) or not mime.is_supported():
                 return Attachment.parse_source(source, mime, self)
-            elif Mime.is_multimedia(mime) and mime != Mime.SVG:
+            elif mime.is_multimedia() and mime != Mime.SVG:
                 return Attachment(source=source, mime=mime)
             else:
                 try:
@@ -187,14 +208,13 @@ class _Extras:
                     error_msg = f"Error creating attachment from source {source}"
                     utils.log_error(error_msg, error)
                     return Attachment(error=f"{error_msg}\n{error}")
-        else:
-            if mime == Mime.HTML or Mime.is_unsupported(mime):
-                return Attachment.parse_body(body=body, mime=mime, report=self)
+        else:  # body is not None
+            return Attachment.parse_body(body=body, mime=mime, report=self)
         if mime == Mime.SVG:
             return Attachment(body=body, source=source, mime=mime)
         return Attachment.parse_body(body, mime, self.fx_indent, csv_delimiter, self)
 
-    def save_binary_data(self, data: Optional[bytes | str], mime: Optional[Mime]) -> Optional[str]:
+    def save_multimedia_data(self, data: Optional[bytes | str], mime: _Mime) -> Optional[str]:
         """
         Saves multimedia data and returns the filepath relative to the <report_html> folder.
         Images are saved in <report_html>/images folder.
@@ -208,49 +228,37 @@ class _Extras:
         Returns:
             The uri of the saved file.
         """
-        if data is None:
-            return None
-        if mime is None or Mime.is_not_multimedia(mime):
-            utils.log_error("Invalid mime type '{mime}' for multimedia content:")
-            return None
+        if data is None: return None
 
-        link_multimedia = None
-        data_str = None
         data_b64 = None
-        extension = Mime.get_extension(mime)
+        extension = mime.extension
 
         if isinstance(data, str):
             if mime == Mime.SVG:
-                data_str = data
                 data_b64 = data
             else:
                 try:
-                    data_str = data
                     data_b64 = base64.b64decode(data.encode())
                 except Exception as error:
                     utils.log_error("Error decoding image/video/audio base64 string:", error)
-                    return None
+                    raise ValueError(f"Error decoding multimedia base64 string\n{error}")
+                    # return None
         else:
             try:
                 data_b64 = data
-                data_str = base64.b64encode(data).decode()
             except Exception as error:
                 utils.log_error("Error encoding image/video/audio bytes:", error)
-                return None
+                raise ValueError(f"Error decoding multimedia base64 bytes\n{error}")
+                # return None
 
-        if Mime.is_video(mime) or Mime.is_audio(mime):
-            if Mime.is_video(mime):
-                link_multimedia = utils.save_data_and_get_uri(self.fx_html, data_b64, extension, "videos")
-            if Mime.is_audio(mime):
-                link_multimedia = utils.save_data_and_get_uri(self.fx_html, data_b64, extension, "audio")
-            return link_multimedia
+        if mime.is_video():
+            return utils.save_data_and_get_uri(self.fx_html, data_b64, extension, "videos")
+        if mime.is_audio():
+            return utils.save_data_and_get_uri(self.fx_html, data_b64, extension, "audio")
+        if mime.is_image():
+            return utils.save_data_and_get_uri(self.fx_html, data_b64, extension, "images")
 
-        if Mime.is_image(mime):
-            link_multimedia = utils.save_data_and_get_uri(self.fx_html, data_b64, extension, "images")
-
-        return link_multimedia
-
-    def save_text_data(self, source: Optional[str]) -> Optional[str]:
+    def save_websource_data(self, source: Optional[str]) -> Optional[str]:
         """
         Saves a webpage source in <report_html>/sources folder
            and returns the filepath relative to the <report_html> folder.
@@ -261,14 +269,9 @@ class _Extras:
         Returns:
             The uri of the saved file.
         """
-        if source is None:
-            return None
+        return utils.save_data_and_get_uri(self.fx_html, source, None, "sources")
 
-        link_source = utils.save_data_and_get_uri(self.fx_html, source, None, "sources")
-
-        return link_source
-
-    def copy_file(self, filepath: str, mime: Optional[Mime]) -> Optional[str]:
+    def copy_multimedia_file(self, filepath: str, mime: _Mime) -> str:
         """
         Copies a multimedia file and returns the filepath relative to the <report_html> folder.
         Image are copied into <report_html>/images folder.
@@ -282,19 +285,12 @@ class _Extras:
         Returns:
             The uri of the file copy.
         """
-        if mime is None or Mime.is_not_multimedia(mime):
-            utils.log_error(f"invalid mime type '{mime}' for multimedia file '{filepath}")
-            return None
-
-        extension = Mime.get_extension(mime)
-
-        if Mime.is_video(mime):
+        extension = mime.extension
+        if mime.is_video():
             return utils.copy_file_and_get_uri(self.fx_html, filepath, extension, "videos")
-
-        if Mime.is_audio(mime):
+        if mime.is_audio():
             return utils.copy_file_and_get_uri(self.fx_html, filepath, extension, "audio")
-
-        if Mime.is_image(mime):
+        if mime.is_image():
             return utils.copy_file_and_get_uri(self.fx_html, filepath, extension, "images")
 
     def add_extra(
@@ -312,7 +308,7 @@ class _Extras:
         Webpage sources are saved in <report_html>/sources folder.
         Videos are saved in <report_html>/videos folder.
         Audios are saved in <report_html>/audio folder.
-        Other types of files are saved in <report_html>/downloads folder.
+        Other types of files are saved in <report_html>/attachments folder.
 
         This method also calls the Allure plugin to add the test steps to its report.
 
@@ -324,8 +320,8 @@ class _Extras:
         """
         link_multimedia = None
         link_source = None
-        mime = attachment.mime if attachment is not None else None
-
+        mime = attachment.mime if attachment else None
+        '''
         # Add extras to Allure report if allure-pytest plugin is being used.
         if self.fx_allure:
             comment_allure = BeautifulSoup(comment, 'html.parser').text if not escape_html else comment
@@ -342,33 +338,28 @@ class _Extras:
                     allure.attach(str(err), name="Error adding attachment", attachment_type=allure.attachment_type.TEXT)
             else:  # Comment alone
                 allure.attach("", name=comment_allure, attachment_type=allure.attachment_type.TEXT)
-
+        '''
         # Add extras to pytest-html report if pytest-html plugin is being used.
         if self.fx_html:
             comment_html = utils.escape_html(comment) if escape_html else comment
             if comment_html is None and attachment is None:
                 utils.log_error("Empty test step will be ignored.", None)
                 return
-            if attachment is not None and Mime.is_multimedia(mime):
+            if attachment and attachment.mime.is_multimedia():
                 error_msg = None
                 if attachment.source is not None:
                     try:
-                        link_multimedia = self.copy_file(attachment.source, mime)
+                        link_multimedia = self.copy_multimedia_file(attachment.source, attachment.mime)
                     except OSError as error:
                         error_msg = f"Error copying file {attachment.source}\n{error}"
-                else:
+                else:  # attachment.body is not None
                     try:
-                        link_multimedia = self.save_binary_data(attachment.body, mime)
-                        link_source = self.save_text_data(websource)
-                    except OSError as error:
+                        link_multimedia = self.save_multimedia_data(attachment.body, attachment.mime)
+                        link_source = self.save_websource_data(websource)
+                    except (OSError, ValueError) as error:
                         error_msg = f"Error saving data\n{error}"
                 if error_msg is not None:
                     attachment = Attachment(error=error_msg)
-                else:  # Cleanup of useless attachment's info
-                    if Mime.is_video(mime):
-                        attachment.body = None
-                    if Mime.is_image_binary(mime):
-                        attachment = None
             self.comments.append(comment_html)
             self.multimedia.append(link_multimedia)
             self.sources.append(link_source)
@@ -380,7 +371,7 @@ class _Extras:
     ) -> bool:
         """
         Adds a step with the last screenshot to the report
-        Returns the CSS class to apply to the comment table row of the pytest HTML report.
+        Returns whether the screenshot was successfully added.
 
         Args:
             comment: The comment of the test step.

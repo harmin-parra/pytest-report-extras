@@ -114,6 +114,23 @@ The plugin provides the function scoped ``report`` fixture.
 Methods
 -------
 
+report.comment
+~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+  comment(
+      comment: str,
+      escape_html: bool = True
+  )
+
+Add a step containing a single comment.
+
+PARAMETERS:
+
+* **comment**: Comment of the test step.
+* **escape_html**: Whether to escape HTML characters in the comment.
+
 report.screenshot
 ~~~~~~~~~~~~~~~~~
 
@@ -131,7 +148,7 @@ Add a step with screenshot.
 PARAMETERS:
 
 * **comment**: Comment of the test step.
-* **target**: The screenshot target. (*optional*)
+* **target**: The screenshot target.
   
   Type of **target** parameter:
    
@@ -183,19 +200,22 @@ PARAMETERS:
   Accepted values:
 
   - ``report.Mime.JSON``, ``application/json`` or ``json``.
+  - ``report.Mime.PDF``, ``application/pdf`` or ``pdf``.
   - ``report.Mime.XML``, ``application/xml`` or ``xml``.
-  - ``report.Mime.YAML``, ``application/yaml`` or ``yaml``.
+  - ``report.Mime.YAML``, ``application/yaml``, ``yml`` or ``yaml``.
   - ``report.Mime.MP3``, ``audio/mpeg`` or ``mp3``.
   - ``report.Mime.OGA``, ``audio/ogg`` or ``oga``.
   - ``report.Mime.BMP``, ``image/bmp`` or ``bmp``.
   - ``report.Mime.GIF``, ``image/gif`` or ``gif``.
   - ``report.Mime.JPEG``, ``image/jpeg`` or ``jpeg``.
+  - ``report.Mime.JPG``, ``image/jpeg`` or ``jpg``.
   - ``report.Mime.PNG``, ``image/png`` or ``png``.
   - ``report.Mime.SVG``, ``image/svg+xml`` or ``svg``.
   - ``report.Mime.CSV``, ``text/csv`` or ``csv``.
   - ``report.Mime.HTML``, ``text/html`` or ``html``.
-  - ``report.Mime.TEXT``, ``text/plain`` or ``text``.
-  - ``report.Mime.URI``, ``text/uri-list`` or ``uri``.
+  - ``report.Mime.MARKDOWN``, ``text/markdown`` or ``md``.
+  - ``report.Mime.TEXT``, ``text/plain`` or ``txt``.
+  - ``report.Mime.URI_LIST``, ``text/uri-list``, ``uri``, ``uris`` or ``urls``.
   - ``report.Mime.MP4``, ``video/mp4`` or ``mp4``.
   - ``report.Mime.OGV``, ``video/ogg`` or ``ogv``.
   - ``report.Mime.WEBM``, ``video/webm`` or ``webm``.
@@ -291,9 +311,8 @@ Example with Selenium
       driver.find_element(By.ID, "my-text-id").send_keys("Hello World!")
       report.screenshot("<h1>Set input text</h1>", driver, full_page=True, escape_html=False)
       driver.find_element(By.NAME, "my-password").send_keys("password")
-      report.screenshot(comment="Another comment", target=driver)
-      report.screenshot("Comment without screenshot")
-      report.screenshot(comment="Comment without screenshot")
+      report.screenshot(comment="Another screenshot", target=driver)
+      report.comment("Step with a single comment")
       driver.quit()
 
 
@@ -525,13 +544,14 @@ Sample CSS file
   }
 
   .extras_iframe {
+      background-color: #f5f5f5;
+      inline-size: -webkit-fill-available;
       margin-top: 15px;
       margin-left: 30px;
       margin-right: 30px;
-      resize: both;
       overflow: auto;
-      background-color: #faf0e6;
-      inline-size: -webkit-fill-available;
+      padding: 5px;
+      resize: both;
   }
 
   .extras_status {

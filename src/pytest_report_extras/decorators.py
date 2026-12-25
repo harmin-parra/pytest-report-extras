@@ -6,6 +6,7 @@ from typing import Literal, Optional
 from .support import utils_extras as utils
 from .support.utils_pytest_hooks import get_scenario_steps
 from .link import Link
+from .mime import Mime
 from .status import Status
 
 
@@ -179,16 +180,14 @@ def get_step_row(
     if multimedia is not None:
         comment = decorate_comment(comment, clazz_comment)
         if attachment is not None and attachment.mime is not None:
-            if attachment.mime.startswith("image/svg"):
+            if attachment.mime == Mime.SVG:
                 multimedia = decorate_image_svg(multimedia, attachment.body)
-            elif attachment.mime.startswith("video/"):
-                multimedia = decorate_video(multimedia, attachment.mime)
-            elif attachment.mime.startswith("audio/"):
-                multimedia = decorate_audio(multimedia, attachment.mime)
-            else:  # Assuming mime = "image/*
+            elif attachment.mime.is_video():
+                multimedia = decorate_video(multimedia, attachment.mime.mime_type)
+            elif attachment.mime.is_audio():
+                multimedia = decorate_audio(multimedia, attachment.mime.mime_type)
+            else:  # mime.is_image()
                 multimedia = decorate_image(multimedia)
-        else:  # Multimedia with attachment = None are considered as images
-            multimedia = decorate_image(multimedia)
         if source is not None:
             source = decorate_page_source(source)
             return (
@@ -350,7 +349,7 @@ def decorate_uri(uri: Optional[str]) -> str:
     """ Applies CSS class to an uri anchor element. """
     if uri in (None, ''):
         return ""
-    if uri.startswith("downloads"):
+    if uri.startswith("attachments"):
         return f'<a href="{uri}" target="_blank" rel="noopener noreferrer">{pathlib.Path(uri).name}</a>'
     else:
         return f'<a href="{uri}" target="_blank" rel="noopener noreferrer">{uri}</a>'
@@ -365,28 +364,30 @@ def decorate_uri_list(uris: list[str]) -> str:
     return links
 
 
-def decorate_video(uri: Optional[str], mime: str) -> str:
+def decorate_video(uri: Optional[str], mime_type: str) -> str:
     """ Applies CSS class to a video anchor element. """
     clazz = "extras_video"
     if uri in (None, ''):
         return ""
     return (
         f'<video controls class="{clazz}">'
-        f'<source src="{uri}" type="{mime}">'
+        f'<source src="{uri}" type="{mime_type}">'
         "Your browser does not support the video tag."
+        f'<a href="{uri}">Download video</a>'
         '</video>'
     )
 
 
-def decorate_audio(uri: Optional[str], mime: str) -> str:
+def decorate_audio(uri: Optional[str], mime_type: str) -> str:
     """ Applies CSS class to aa audio anchor element. """
     clazz = "extras_audio"
     if uri in (None, ''):
         return ""
     return (
         f'<audio controls class="{clazz}">'
-        f'<source src="{uri}" type="{mime}">'
-        "Your browser does not support the audio tag."
+        f'<source src="{uri}" type="{mime_type}">'
+        "Your browser does not support the audio tag. "
+        f'<a href="{uri}">Download audio</a>'
         '</audio>'
     )
 
@@ -396,11 +397,11 @@ def decorate_attachment(attachment) -> str:
     clazz_pre = "extras_attachment"
     clazz_frm = "extras_iframe"
     if attachment is None or all(
-        field in (None, '') for field in (attachment.body, attachment.inner_html, attachment.error)
+        field in (None, '') for field in (attachment.body, attachment.inner_html, attachment.iframe_src, attachment.error)
     ):
         return ""
 
-    if attachment.error is not None:
+    if attachment.error not in (None, ''):
         attachment.error = f'<span class="extras_attachment_error">{attachment.error}</span>'
     else:
         attachment.error = ""
@@ -410,18 +411,15 @@ def decorate_attachment(attachment) -> str:
         attachment.error += '\n'
 
     if attachment.inner_html is not None:
-        if attachment.mime is None:  # downloadable file with unknown mime type
+        if not attachment.mime.is_supported():  # Download file link
             return ' ' + attachment.inner_html
-        if attachment.mime == "text/html":
-            return f'<br><iframe class="{clazz_frm}" src="{attachment.inner_html}"></iframe>'
         else:  # text/csv, text/uri-list
             return f'<pre class="{clazz_pre}">{attachment.inner_html}</pre>'
-    else:  # application/*, text/plain
-        if attachment.body == "" and attachment.error == "":
-            return ""
-        else:
-            return (
-                f'<pre class="{clazz_pre} extras_attachment_block">'
-                f'    {attachment.error}{utils.escape_html(attachment.body)}'
-                '</pre>'
-            )
+    elif attachment.iframe_src is not None:
+        return f'<br><iframe class="{clazz_frm}" src="{attachment.iframe_src}"></iframe>'
+    else:  # error and/or mime in (application/*, text/plain)
+        return (
+            f'<pre class="{clazz_pre} extras_attachment_block">'
+            f'{attachment.error}{utils.escape_html(attachment.body)}'
+            '</pre>'
+        )

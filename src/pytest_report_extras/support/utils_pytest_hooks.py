@@ -3,6 +3,7 @@ import pathlib
 import pytest
 import shutil
 import sys
+import urllib.request
 from typing import Optional
 
 
@@ -46,47 +47,61 @@ def check_lists_length(fx_extras) -> bool:
         return True
 
 
-def create_assets(htmlpath: Optional[str]) -> None:
-    """ Recreate report sub-folders. """
-    if htmlpath is None:
-        return
-    folder = f"{htmlpath}{os.sep}"
+def create_assets(folder: Optional[str]) -> None:
+    """ Recreate HTML report sub-folders and copy/download JS files. """
+    if folder is None: return
+    # Create sub-folders
     try:
-        # Create downloads folder
-        shutil.rmtree(f"{folder}downloads", ignore_errors=True)
-        pathlib.Path(f"{folder}downloads").mkdir(parents=True)
+        # Create attachments folder
+        shutil.rmtree(f"{folder}{os.sep}attachments", ignore_errors=True)
+        pathlib.Path(f"{folder}{os.sep}attachments").mkdir(parents=True)
         # Get error image file
         resources_path = pathlib.Path(__file__).parent.parent.joinpath("resources")
         error_img = pathlib.Path(resources_path, "error.png")
         # Create other folders
         for subfolder in ("images", "sources", "videos", "audio"):
-            shutil.rmtree(f"{folder}{subfolder}", ignore_errors=True)
-            pathlib.Path(f"{folder}{subfolder}").mkdir(parents=True)
+            shutil.rmtree(f"{folder}{os.sep}{subfolder}", ignore_errors=True)
+            pathlib.Path(f"{folder}{os.sep}{subfolder}").mkdir(parents=True)
         # Copy error.png to images folder
-        shutil.copy(str(error_img), f"{folder}images")
+        shutil.copy(str(error_img), f"{folder}{os.sep}images")
     except OSError as error:
         message = ("Cannot create report sub-folders.\n"
                    "pytest-report-extras won't work properly.\n")
         print(message, repr(error), file=sys.stderr)
 
-
-def delete_empty_subfolders(htmlpath: Optional[str]) -> None:
-    if htmlpath is None:
-        return
-    folder = f"{htmlpath}{os.sep}"
+    # Download or copy JS files
     try:
-        for subfolder in ("sources", "videos", "audio", "downloads"):
+        pathlib.Path(f"{folder}{os.sep}assets").mkdir(parents=True, exist_ok=True)
+        # Download JS files
+        urllib.request.urlretrieve(
+            "https://cdn.jsdelivr.net/npm/mermaid@latest/dist/mermaid.min.js",
+            f"{folder}{os.sep}assets{os.sep}mermaid.min.js"
+        )
+        urllib.request.urlretrieve(
+            "https://cdn.jsdelivr.net/npm/mathjax@latest/tex-mml-chtml.js",
+            f"{folder}{os.sep}assets{os.sep}tex-mml-chtml.js"
+        )
+    except Exception:
+        # Copy local JS files if the download fails
+        shutil.copy(pathlib.Path(resources_path, "mermaid.min.js"), f"{folder}{os.sep}assets")
+        shutil.copy(pathlib.Path(resources_path, "tex-mml-chtml.js"), f"{folder}{os.sep}assets")
+
+
+def delete_empty_subfolders(folder: Optional[str]) -> None:
+    if folder is None: return
+    try:
+        for subfolder in ("sources", "videos", "audio", "attachments"):
             if (
-                os.path.exists(f"{folder}{subfolder}") and
-                os.path.isdir(f"{folder}{subfolder}") and
-                len(os.listdir(f"{folder}{subfolder}")) == 0
+                os.path.exists(f"{folder}{os.sep}{subfolder}") and
+                os.path.isdir(f"{folder}{os.sep}{subfolder}") and
+                len(os.listdir(f"{folder}{os.sep}{subfolder}")) == 0
             ):
-                pathlib.Path(f"{folder}{subfolder}").rmdir()
+                pathlib.Path(f"{folder}{os.sep}{subfolder}").rmdir()
         # check whether to delete 'images' subfolder
-        if os.path.exists(f"{folder}images") and os.path.isdir(f"{folder}images"):
-            files = os.listdir(f"{folder}images")
+        if os.path.exists(f"{folder}{os.sep}images") and os.path.isdir(f"{folder}{os.sep}images"):
+            files = os.listdir(f"{folder}{os.sep}images")
             if len(files) == 1 and files[0] == "error.png":
-                shutil.rmtree(f"{folder}images", ignore_errors=True)
+                shutil.rmtree(f"{folder}{os.sep}images", ignore_errors=True)
     except OSError:
         pass
 
