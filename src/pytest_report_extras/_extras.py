@@ -330,9 +330,9 @@ class _Extras:
                         allure.attach.file(attachment.source, name=comment_allure)
                     if websource is not None:
                         allure.attach(websource, name="page source", attachment_type=allure.attachment_type.TEXT)
-                except Exception as err:
-                    allure.attach(str(err), name="Error adding attachment", attachment_type=allure.attachment_type.TEXT)
-            # else:  # Comment alone not supported by allure
+                except Exception as error:
+                    utils.log_error("Error adding attachment for allure.", error)
+            # else -> Comment alone are not supported by allure
 
         # Add extras to pytest-html report if pytest-html plugin is being used.
         if self.fx_html:

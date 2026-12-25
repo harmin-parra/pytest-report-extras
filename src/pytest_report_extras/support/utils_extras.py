@@ -5,7 +5,7 @@ import pathlib
 import shutil
 import sys
 import uuid
-import xml
+import xml.etree.ElementTree
 from typing import Literal, Optional
 
 
