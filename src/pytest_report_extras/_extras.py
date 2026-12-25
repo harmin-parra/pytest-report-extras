@@ -228,8 +228,6 @@ class _Extras:
         Returns:
             The uri of the saved file.
         """
-        if data is None: return None
-
         data_b64 = None
         extension = mime.extension
 
@@ -263,10 +261,10 @@ class _Extras:
         Returns:
             The uri of the saved file.
         """
-        if source is None:
-            return None
-        else:
+        if source is not None:
             return utils.save_data_and_get_uri(self.fx_html, source, None, "sources")
+        else:
+            return None
 
     def copy_multimedia_file(self, filepath: str, mime: _Mime) -> str:
         """
@@ -338,7 +336,7 @@ class _Extras:
         '''
         # Add extras to pytest-html report if pytest-html plugin is being used.
         if self.fx_html:
-            if comment is None and attachment is None:
+            if comment in (None, '') and attachment is None:
                 utils.log_error("Empty test step will be ignored.")
                 return
             comment_html = utils.escape_html(comment) if escape_html else comment

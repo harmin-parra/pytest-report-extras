@@ -8,7 +8,7 @@ class WebFramework(Protocol):
         self.target = None
 
     def is_target_set(self) -> bool:
-        """ Whether a WebDriver or Page object have been used before. """
+        """ Whether a WebDriver or Page object have been used before to take a screenshot. """
         return self.target is not None
 
     def get_target(self):
@@ -16,7 +16,7 @@ class WebFramework(Protocol):
         return self.target
 
     def update_target(self, target) -> None:
-        """ Update the WebDriver or Page reference object. """
+        """ Update the WebDriver or Page object. """
         self.target = target
 
     def get_screenshot(

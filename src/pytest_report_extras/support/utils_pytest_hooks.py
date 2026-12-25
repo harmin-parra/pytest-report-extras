@@ -15,15 +15,15 @@ def check_options(htmlpath: Optional[str], allurepath: Optional[str], singlepage
     """ Verifies if the --html or --alluredir option has been set. """
     if htmlpath is None and allurepath is None:
         message = (
-            "\nIt appears you are using the pytest-report-extras plugin.\n"
+            "\n\nIt appears you are using the pytest-report-extras plugin.\n"
             "This requires either the pytest-html or allure-pytest plugin to generate reports.\n"
-            "Please ensure you provide the --html or --alluredir option when running pytest.\n"
+            "Please ensure you provide the --html or --alluredir option when running pytest."
         )
         print(message, file=sys.stderr)
     if singlepage:
         message = (
-            "\nThe pytest-html --self-contained-html option is not supported by pytest-report-extras.\n"
-            "This option will be ignored.\n"
+            "\n\nThe pytest-html --self-contained-html option is not supported by pytest-report-extras."
+            "This option will be ignored."
         )
         print(message, file=sys.stderr)
 

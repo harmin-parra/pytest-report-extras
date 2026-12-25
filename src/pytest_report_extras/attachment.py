@@ -108,6 +108,7 @@ class Attachment:
     ) -> Self:
         """
         Creates an attachment from a source file.
+        Meant to be used for files of mime type HTML, PDF or unsupported mime types by ptest-html.
 
         Args:
             source: The filepath of the source.
@@ -119,7 +120,7 @@ class Attachment:
         """
         if source in (None, ''):
             return cls(error="Attachment source is None or empty")
-        error_msg = f"Error creating attachment from source: {source} with mime: {mime}"
+        error_msg = f"Error creating attachment from source: {source}"
         if not report.fx_html:
             return Attachment(source=source, mime=mime)
         if mime in (Mime.HTML, Mime.PDF):
@@ -135,7 +136,7 @@ class Attachment:
                 return Attachment(source=source, mime=mime, iframe_src=iframe_src)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
-        elif not mime.is_supported():
+        else:  # not mime.is_supported():
             # Build download link for files with unsupported mime types
             extension = utils.get_file_extension(source)
             if not extension:
@@ -147,8 +148,6 @@ class Attachment:
                 return Attachment(source=source, mime=mime, inner_html=inner_html)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
-        else:
-            return Attachment(error=f"{error_msg}")
 
     def __repr__(self) -> str:
         if isinstance(self.body, bytes):

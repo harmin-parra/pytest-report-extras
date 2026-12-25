@@ -5,11 +5,6 @@ from .interface import WebFramework
 class PlaywrightStrategy(WebFramework):
     """ Implementation of the WebFramework interface for Playwright. """
 
-    def update_target(self, target) -> None:
-        from playwright.sync_api import Page
-        if isinstance(target, Page):
-            self.target = target
-
     def get_screenshot(
         self,
         target,

@@ -245,17 +245,13 @@ def get_reason_msg(
 
 def decorate_description(description) -> str:
     """  Applies a CSS style to the test description. """
-    if description is None:
-        return ""
     description = utils.escape_html(description).strip().replace('\n', "<br>")
     description = description.strip().replace('\n', "<br>")
     return f'<pre class="extras_description extras_header_block">{description}</pre>'
 
 
-def decorate_parameters(parameters: Optional[dict]) -> str:
+def decorate_parameters(parameters: dict) -> str:
     """ Applies a CSS style to the test parameters. """
-    if parameters is None:
-        return ""
     content = ""
     for key, value in parameters.items():
         content += f'<span class="extras_params_key">{key}</span><span class="extras_params_value">: {value}</span><br>'
@@ -306,49 +302,28 @@ def decorate_comment(comment: str, clazz: str) -> str:
     Returns:
         The <span> element decorated with the CSS class.
     """
-    if comment in (None, ''):
-        return ""
     return f'<span class="{clazz}">{comment}</span>'
 
 
-def decorate_image(uri: Optional[str]) -> str:
+def decorate_image(uri: str) -> str:
     """ Applies CSS class to an image anchor element. """
-    return decorate_image_from_file(uri)
-
-
-def decorate_image_from_file(uri: Optional[str]) -> str:
     clazz = "extras_image"
-    if uri in (None, ''):
-        return ""
     return f'<a href="{uri}" target="_blank" rel="noopener noreferrer"><img src ="{uri}" class="{clazz}"></a>'
-
-
-def decorate_image_from_base64(uri: Optional[str]) -> str:
-    clazz = "extras_image"
-    if uri in (None, ''):
-        return ""
-    return f'<img src ="{uri}" class="{clazz}">'
 
 
 def decorate_image_svg(uri: Optional[str], inner_html: Optional[str]) -> str:
     """ Applies CSS class to an SVG element. """
-    if uri in (None, '') or inner_html in (None, ''):
-        return ""
     return f'<a href="{uri}" target="_blank" rel="noopener noreferrer">{inner_html}</a>'
 
 
-def decorate_page_source(filename: Optional[str]) -> str:
+def decorate_page_source(filename: str) -> str:
     """ Applies CSS class to a page source anchor element. """
     clazz = "extras_page_src"
-    if filename in (None, ''):
-        return ""
     return f'<a href="{filename}" target="_blank" rel="noopener noreferrer" class="{clazz}">[page source]</a>'
 
 
-def decorate_uri(uri: Optional[str]) -> str:
+def decorate_uri(uri: str) -> str:
     """ Applies CSS class to an uri anchor element. """
-    if uri in (None, ''):
-        return ""
     if uri.startswith("attachments"):
         return f'<a href="{uri}" target="_blank" rel="noopener noreferrer">{pathlib.Path(uri).name}</a>'
     else:
@@ -364,11 +339,9 @@ def decorate_uri_list(uris: list[str]) -> str:
     return links
 
 
-def decorate_video(uri: Optional[str], mime_type: str) -> str:
+def decorate_video(uri: str, mime_type: str) -> str:
     """ Applies CSS class to a video anchor element. """
     clazz = "extras_video"
-    if uri in (None, ''):
-        return ""
     return (
         f'<video controls class="{clazz}">'
         f'<source src="{uri}" type="{mime_type}">'
@@ -378,11 +351,9 @@ def decorate_video(uri: Optional[str], mime_type: str) -> str:
     )
 
 
-def decorate_audio(uri: Optional[str], mime_type: str) -> str:
+def decorate_audio(uri: str, mime_type: str) -> str:
     """ Applies CSS class to aa audio anchor element. """
     clazz = "extras_audio"
-    if uri in (None, ''):
-        return ""
     return (
         f'<audio controls class="{clazz}">'
         f'<source src="{uri}" type="{mime_type}">'

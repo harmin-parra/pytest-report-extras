@@ -133,13 +133,6 @@ def pytest_sessionstart(session):
     fx_html = _fx_html(config)
     if fx_html is not None:
         utils.create_assets(fx_html)
-    """ Verify incompatible modules """
-    if is_package_installed("allure-pytest-bdd"):
-        message = (
-            "\n'allure-pytest-bdd' module is not supported by pytest-report-extras.\n"
-            "Please uninstall it and install 'allure-pytest' instead.\n"
-        )
-        print(message, file=sys.stderr)
 
 
 @pytest.hookimpl()
@@ -151,6 +144,13 @@ def pytest_sessionfinish(session, exitstatus):
     fx_single_page = _fx_single_page(config)
     utils.delete_empty_subfolders(fx_html)
     utils.check_options(fx_html, fx_allure, fx_single_page)
+    """ Verify incompatible modules """
+    if is_package_installed("allure-pytest-bdd"):
+        message = (
+            "\n\n'allure-pytest-bdd' module is not supported by pytest-report-extras.\n"
+            "Please uninstall it and install 'allure-pytest' instead."
+        )
+        print(message, file=sys.stderr)
 
 
 def pytest_collection_modifyitems(config, items):
