@@ -63,14 +63,14 @@ def _get_full_page_screenshot_chromium(driver) -> bytes:
     screenshot_config = {
         "captureBeyondViewport": True,
         "fromSurface": True,
-        #"format": "png",
-        #"clip": {
-        #    "x": 0,
-        #    "y": 0,
-        #    "width": page_rect["contentSize"]["width"],
-        #    "height": page_rect["contentSize"]["height"],
-        #    "scale": 1,
-        #},
+        # "format": "png",
+        # "clip": {
+        #     "x": 0,
+        #     "y": 0,
+        #     "width": page_rect["contentSize"]["width"],
+        #     "height": page_rect["contentSize"]["height"],
+        #     "scale": 1,
+        # },
     }
     # Dictionary with 1 key: data
     base_64_png = driver.execute_cdp_cmd("Page.captureScreenshot", screenshot_config)

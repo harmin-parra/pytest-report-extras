@@ -368,7 +368,8 @@ def decorate_attachment(attachment) -> str:
     clazz_pre = "extras_attachment"
     clazz_frm = "extras_iframe"
     if attachment is None or all(
-        field in (None, '') for field in (attachment.body, attachment.inner_html, attachment.iframe_src, attachment.error)
+        field in (None, '') for field in
+            (attachment.body, attachment.inner_html, attachment.iframe_src, attachment.error)
     ):
         return ""
 

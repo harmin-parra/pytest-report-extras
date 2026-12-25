@@ -49,7 +49,8 @@ def check_lists_length(fx_extras) -> bool:
 
 def create_assets(folder: Optional[str]) -> None:
     """ Recreate HTML report sub-folders and copy/download JS files. """
-    if folder is None: return
+    if folder is None:
+        return
     # Create sub-folders
     try:
         # Create attachments folder
@@ -88,7 +89,8 @@ def create_assets(folder: Optional[str]) -> None:
 
 
 def delete_empty_subfolders(folder: Optional[str]) -> None:
-    if folder is None: return
+    if folder is None:
+        return
     try:
         for subfolder in ("sources", "videos", "audio", "attachments"):
             if (

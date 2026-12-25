@@ -25,7 +25,7 @@ Optional modules
 * ``pytest-playwright >= 0.4.3``  if using **Playwright**.
 * ``allure-pytest >= 2.13.2``     if using **Allure**.
 
-Note: this plugin doesn't integrate with **allure-pytest-bdd**
+**WARNING:** this plugin doesn't integrate with **allure-pytest-bdd**
 
 
 Installing pytest-report-extras

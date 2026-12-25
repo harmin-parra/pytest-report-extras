@@ -164,32 +164,3 @@ def markdown_to_html(body: str) -> str:
     )
 
     return full_doc
-
-'''
-def test_md_to_html(extras):
-    markdown_to_html(input_file, output_file)
-    # Create iframe
-    iframe_tag = f"""
-    <html>
-        <iframe
-            src="{output_file}"
-            style="
-                width: 100%;
-                height: 600px;
-                border: 1px solid #ddd;
-                border-radius: 5px;
-            ">
-        </iframe>
-    </html>
-    """
-    f = open("iframe.html", "w")
-    f.write(iframe_tag)
-    f.close()
-
-    extras.append(pytest_html.extras.html(iframe_tag))
-'''
-"""
-https://markdownviewer.pages.dev/
-https://markdownlivepreview.com/
-https://markdownlivepreview.dev/
-"""

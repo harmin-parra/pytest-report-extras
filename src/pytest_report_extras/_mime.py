@@ -129,7 +129,7 @@ class _Mime(Enum):
                 - a Mime instance (ex: Mime.PDF)
 
         Returns:
-            The corresponding Mime, or Mime.UNSUPPORTED if the mime is not supported.
+            The corresponding Mime, or 'Mime.UNSUPPORTED' if the mime is not supported.
         """
         if value in (None, '') or not isinstance(value, (_Mime, str)):
             return _Mime.UNSUPPORTED
@@ -163,17 +163,21 @@ PYTEST_MIME_LIST: list[_Mime] = [
 
 
 def get_allure_mime(mime: _Mime) -> object:
-    if mime is None: return None
+    if mime is None:
+        return None
     import allure
     return getattr(allure.attachment_type, mime.name, None)
 
 
 def cleanup_mime(value: str):
-    if value == "image/tif": return "image/tiff"
+    if value == "image/tif":
+        return "image/tiff"
     return value.replace("text/xml", "application/xml")
 
 
 def cleanup_extension(value: str):
-    if value == "tif": return "tiff"
-    if value == "htm": return "html"
+    if value == "tif":
+        return "tiff"
+    if value == "htm":
+        return "html"
     return value.replace("yml", "yaml").replace("text", "txt").replace("uris", "uri").replace("urls", "uri")

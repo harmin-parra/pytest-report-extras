@@ -151,7 +151,7 @@ class _Extras:
             escape_html: Whether to escape HTML characters in the comment.
             csv_delimiter: The delimiter for CSV documents.
         """
-        _mime: _Mime = None
+        _mime: Optional[_Mime] = None
         if self.fx_allure is None and self.fx_html is None:
             return
         if body is None and source is None:
@@ -319,21 +319,19 @@ class _Extras:
 
         # Add extras to Allure report if allure-pytest plugin is being used.
         if self.fx_allure:
-            attachment_type = get_allure_mime(mime)
             comment_allure = BeautifulSoup(comment, 'html.parser').text if not escape_html else comment
             import allure
             if attachment is not None:
                 try:
                     if attachment.body is not None:
-                        allure.attach(attachment.body, name=comment_allure, attachment_type=attachment_type)
+                        allure.attach(attachment.body, name=comment_allure, attachment_type=get_allure_mime(mime))
                     elif attachment.source is not None:
                         allure.attach.file(attachment.source, name=comment_allure)
                     if websource is not None:
-                        allure.attach(websource, name="page source", attachment_type=attachment_type)
+                        allure.attach(websource, name="page source", attachment_type=allure.attachment_type.TEXT)
                 except Exception as err:
-                    allure.attach(str(err), name="Error adding attachment", attachment_type=attachment_type)
-            else:  # Comment alone
-                allure.attach("", name=comment_allure, attachment_type=allure.attachment_type.TEXT)
+                    allure.attach(str(err), name="Error adding attachment", attachment_type=allure.attachment_type.TEXT)
+            # else:  # Comment alone not supported by allure
 
         # Add extras to pytest-html report if pytest-html plugin is being used.
         if self.fx_html:

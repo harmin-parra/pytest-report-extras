@@ -5,7 +5,7 @@ import pathlib
 import shutil
 import sys
 import uuid
-import xml.etree.ElementTree as ET
+import xml
 from typing import Literal, Optional
 
 
@@ -18,7 +18,8 @@ error_screenshot = f"images{os.sep}error.png"
 
 def escape_html(text: Optional[str], quote=False) -> Optional[str]:
     """ Escapes HTML characters in a text. """
-    if text is None: return ''
+    if text is None:
+        return ''
     return html.escape(str(text), quote)
 
 
@@ -32,7 +33,8 @@ def is_package_installed(pkg: str) -> bool:
 
 
 def get_file_extension(filename: str) -> Optional[str]:
-    if not isinstance(filename, str): return None
+    if not isinstance(filename, str):
+        return None
     ext = pathlib.Path(filename).suffix.lstrip('.')
     return ext if ext != '' else None
 
@@ -111,11 +113,11 @@ def copy_file_and_get_uri(
 
 
 def is_xml(text):
-    """ Whether a text is a XML document. """
+    """ Whether a text is an XML document. """
     try:
-        ET.fromstring(text)
+        xml.etree.ElementTree.fromstring(text)
         return True
-    except ET.ParseError:
+    except xml.etree.ElementTree.ParseError:
         return False
 
 
@@ -133,12 +135,10 @@ def log_error(
         message: The message to log.
         error: The exception to log (optional).
     """
-    if message is None and error is None: return
+    if message is None and error is None:
+        return
     error_repr = None
     if error is not None:
-        if len(repr(error)) <= 120 :
-            error_repr = repr(error)
-        else:
-            error_repr = repr(error)[:120] + '....'
+        error_repr = repr(error) if len(repr(error)) <= 120 else repr(error)[:120] + '....'
     message = f"{message}\n" if error is None else f"{message}\n{error_repr}\n"
     print(message, file=sys.stderr)

@@ -22,7 +22,7 @@ class Attachment:
         self,
         body: Optional[str | dict | list[str] | bytes] = None,
         source: Optional[str] = None,
-        mime: Optional[Mime | str] = None,
+        mime: Optional[Mime] = None,
         inner_html: Optional[str] = None,
         iframe_src: Optional[str] = None,
         error: str | Exception = None
@@ -55,7 +55,7 @@ class Attachment:
         mime: Mime,
         indent: int = 4,
         csv_delimiter=',',
-        report = None
+        report=None
     ) -> Self:
         """
         Creates an attachment from a content/body.
@@ -125,7 +125,6 @@ class Attachment:
         error_msg = f"Error creating attachment from source: {source}"
         if mime in (Mime.HTML, Mime.PDF):
             # Create embedded <iframe> content
-            iframe_src = None
             try:
                 iframe_src = utils.copy_file_and_get_uri(
                     report.fx_html,
@@ -158,10 +157,12 @@ class Attachment:
             body_str = repr(body_str) if len(repr(body_str)) < 50 else repr(body_str)[:50] + "....'"
         inner_str = None
         if self.inner_html is not None:
-            inner_str = repr(self.inner_html) if len(repr(self.inner_html)) < 65 else repr(self.inner_html)[:65] + "....'"
+            inner_str = repr(self.inner_html) if len(repr(self.inner_html)) < 65\
+                else repr(self.inner_html)[:65] + "....'"
         iframe_str = None
         if self.iframe_src is not None:
-            iframe_str = repr(self.iframe_src) if len(repr(self.iframe_src)) < 20 else repr(self.iframe_src)[:20] + "....'"
+            iframe_str = repr(self.iframe_src) if len(repr(self.iframe_src)) < 20\
+                else repr(self.iframe_src)[:20] + "....'"
         error_str = None
         if self.error is not None:
             error_str = repr(self.error) if len(repr(self.error)) < 50 else repr(self.error)[:50] + "....'"
@@ -287,7 +288,7 @@ def _attachment_uri_list(body: str | list[str]) -> Attachment:
         return Attachment(error=f"Error parsing uri list.\n{error}")
 
 
-def _attachment_image(body: bytes | str, mime: str) -> Attachment:
+def _attachment_image(body: bytes | str, mime: Mime) -> Attachment:
     """
     Returns an attachment representing an image.
     """
@@ -313,7 +314,7 @@ def _attachment_image(body: bytes | str, mime: str) -> Attachment:
     return Attachment(body=body, mime=mime)
 
 
-def _attachment_video(body: bytes | str, mime: str) -> Attachment:
+def _attachment_video(body: bytes | str, mime: Mime) -> Attachment:
     """
     Returns an attachment object with bytes representing a video.
     """

@@ -126,6 +126,8 @@ report.comment
 
 Add a step containing a single comment.
 
+Works only when using **pytest-html** plugin.
+
 PARAMETERS:
 
 * **comment**: Comment of the test step.
