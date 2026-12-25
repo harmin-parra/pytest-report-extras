@@ -108,6 +108,7 @@ class Attachment:
     ) -> Self:
         """
         Creates an attachment from a source file.
+        Meant to be called with files of mime type HTML, PDF or an unsupported mime type by pytest-html.
 
         Args:
             source: The filepath of the source.
@@ -147,7 +148,7 @@ class Attachment:
                 return Attachment(source=source, mime=mime, inner_html=inner_html)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
-        else:
+        else:  # We should never come here
             return Attachment(error=f"{error_msg}")
 
     def __repr__(self) -> str:
@@ -292,14 +293,20 @@ def _attachment_image(body: bytes | str, mime: str) -> Attachment:
     """
     Returns an attachment representing an image.
     """
+    if not isinstance(body, (str, bytes)):
+        error_msg = f"Error parsing image body of type {type(body)}"
+        utils.log_error(error_msg)
+        return Attachment(error=error_msg)
     if mime == Mime.SVG:
         if not isinstance(body, str):
             error_msg = f"Error parsing SVG image body of type {type(body)}"
             utils.log_error(error_msg)
             return Attachment(error=error_msg)
-        else:
-            return Attachment(body=body, mime=mime)
-    if isinstance(body, str):
+        if not utils.is_xml(body):
+            error_msg = f"Error parsing SVG image body.\nThe body is not a valid XML document."
+            utils.log_error(error_msg)
+            return Attachment(error=error_msg)
+    elif isinstance(body, str):
         try:
             body = base64.b64decode(body)
         except Exception as error:

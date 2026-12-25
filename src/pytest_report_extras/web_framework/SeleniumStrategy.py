@@ -40,7 +40,7 @@ class SeleniumStrategy(WebFramework):
         if isinstance(target, WebElement):
             image = target.screenshot_as_png
         else:
-            self.target = target
+            self.update_target(target)
             if full_page is True:
                 if hasattr(target, "get_full_page_screenshot_as_png"):
                     image = target.get_full_page_screenshot_as_png()

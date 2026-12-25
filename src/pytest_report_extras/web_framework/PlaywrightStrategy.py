@@ -34,7 +34,7 @@ class PlaywrightStrategy(WebFramework):
         source = None
 
         if isinstance(target, Page):
-            self.target = target
+            self.update_target(target)
             image = target.screenshot(full_page=full_page)
             if page_source:
                 source = target.content()

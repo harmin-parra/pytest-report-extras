@@ -5,6 +5,7 @@ import pathlib
 import shutil
 import sys
 import uuid
+import xml.etree.ElementTree as ET
 from typing import Literal, Optional
 
 
@@ -112,6 +113,15 @@ def copy_file_and_get_uri(
         raise
 
 
+def is_xml(text):
+    """ Whether a text is a XML document. """
+    try:
+        ET.fromstring(text)
+        return True
+    except ET.ParseError:
+        return False
+
+
 #
 # Logger function
 #
@@ -127,5 +137,11 @@ def log_error(
         error: The exception to log (optional).
     """
     if message is None and error is None: return
-    message = f"{message}\n" if error is None else f"{message}\n{repr(error)}\n"
+    error_repr = None
+    if error is not None:
+        if len(repr(error)) <= 120 :
+            error_repr = repr(error)
+        else:
+            error_repr = repr(error)[:120] + '....'
+    message = f"{message}\n" if error is None else f"{message}\n{error_repr}\n"
     print(message, file=sys.stderr)

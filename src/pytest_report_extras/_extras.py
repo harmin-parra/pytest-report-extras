@@ -244,12 +244,7 @@ class _Extras:
                     raise ValueError(f"Error decoding multimedia base64 string\n{error}")
                     # return None
         else:
-            try:
-                data_b64 = data
-            except Exception as error:
-                utils.log_error("Error encoding image/video/audio bytes:", error)
-                raise ValueError(f"Error decoding multimedia base64 bytes\n{error}")
-                # return None
+            data_b64 = data
 
         if mime.is_video():
             return utils.save_data_and_get_uri(self.fx_html, data_b64, extension, "videos")
@@ -341,10 +336,10 @@ class _Extras:
         '''
         # Add extras to pytest-html report if pytest-html plugin is being used.
         if self.fx_html:
-            comment_html = utils.escape_html(comment) if escape_html else comment
-            if comment_html is None and attachment is None:
-                utils.log_error("Empty test step will be ignored.", None)
+            if comment is None and attachment is None:
+                utils.log_error("Empty test step will be ignored.")
                 return
+            comment_html = utils.escape_html(comment) if escape_html else comment
             if attachment and attachment.mime.is_multimedia():
                 error_msg = None
                 if attachment.source is not None:
