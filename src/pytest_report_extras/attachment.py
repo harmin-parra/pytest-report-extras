@@ -79,6 +79,8 @@ class Attachment:
             return _attachment_image(body, mime)
         if mime.is_video():
             return _attachment_video(body, mime)
+        if mime.is_audio():
+            return _attachment_audio(body, mime)
         match mime:
             case Mime.JSON:
                 return _attachment_json(body, indent)
@@ -331,6 +333,23 @@ def _attachment_video(body: bytes | str, mime: Mime) -> Attachment:
     return Attachment(body=body, mime=mime)
 
 
+def _attachment_audio(body: bytes | str, mime: Mime) -> Attachment:
+    """
+    Returns an attachment object with bytes representing an audio.
+    """
+    if not isinstance(body, (str, bytes)):
+        error_msg = f"Error parsing audio body of type {type(body)}"
+        utils.log_error(error_msg)
+        return Attachment(error=error_msg)
+    if isinstance(body, str):
+        try:
+            body = base64.b64decode(body)
+        except Exception as error:
+            utils.log_error("Error parsing audio bytes:", error)
+            return Attachment(error=f"Error parsing audio bytes.\n{error}")
+    return Attachment(body=body, mime=mime)
+
+
 def _attachment_html(body: str, report) -> Attachment:
     """
     Returns an attachment object representing an HTML document.
@@ -364,17 +383,3 @@ def _attachment_markdown(body: str, report) -> Attachment:
         except Exception as error:
             return Attachment(error=f"Error saving MARKDOWN attachment.\n{error}")
     return Attachment(body=body, mime=Mime.HTML, iframe_src=iframe_src)
-
-
-'''
-def _attachment_unsupported(body: str, mime: Mime, report) -> Attachment:
-    inner_html = None
-    if report.fx_html:
-        try:
-            inner_html = decorators.decorate_uri(
-                utils.save_data_and_get_uri(report.fx_html, body, mime.extension, "downloads")
-            )
-        except OSError as error:
-            return Attachment(error=f"Error copying attachment.\n{error}")
-    return Attachment(body=body, inner_html=inner_html, mime=mime)
-'''

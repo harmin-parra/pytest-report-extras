@@ -12,6 +12,11 @@ Features
 - Support for attachments of mime type: ``application/pdf`` and ``text/markdown``.
 - New ``report.comment`` method to add step containing a single comment.
 
+Bug fix
+-------
+
+- Display of ``text/uri-list`` attachments in allure. 
+
 Changes
 -------
 

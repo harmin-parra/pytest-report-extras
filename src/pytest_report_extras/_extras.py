@@ -238,7 +238,7 @@ class _Extras:
                 try:
                     data_b64 = base64.b64decode(data.encode())
                 except Exception as error:
-                    utils.log_error("Error decoding image/video/audio base64 string:", error)
+                    utils.log_error("Error decoding multimedia base64 string:", error)
                     raise ValueError(f"Error decoding multimedia base64 string\n{error}")
         else:
             data_b64 = data
@@ -324,7 +324,8 @@ class _Extras:
             if attachment is not None:
                 try:
                     if attachment.body is not None:
-                        allure.attach(attachment.body, name=comment_allure, attachment_type=get_allure_mime(mime))
+                        body = '\n'.join(attachment.body) if isinstance(attachment.body, list) else attachment.body
+                        allure.attach(body, name=comment_allure, attachment_type=get_allure_mime(mime))
                     elif attachment.source is not None:
                         allure.attach.file(attachment.source, name=comment_allure)
                     if websource is not None:
