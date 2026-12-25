@@ -120,9 +120,9 @@ class Attachment:
         """
         if source in (None, ''):
             return cls(error="Attachment source is None or empty")
-        error_msg = f"Error creating attachment from source: {source}"
         if not report.fx_html:
             return Attachment(source=source, mime=mime)
+        error_msg = f"Error creating attachment from source: {source}"
         if mime in (Mime.HTML, Mime.PDF):
             # Create embedded <iframe> content
             iframe_src = None

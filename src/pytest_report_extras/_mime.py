@@ -163,6 +163,7 @@ PYTEST_MIME_LIST: list[_Mime] = [
 
 
 def get_allure_mime(mime: _Mime) -> object:
+    if mime is None: return None
     import allure
     return getattr(allure.attachment_type, mime.name, None)
 

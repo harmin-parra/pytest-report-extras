@@ -6,7 +6,7 @@ from .support import utils_extras as utils
 from .attachment import Attachment
 from .web_framework.interface import WebFramework
 from .mime import Mime
-from ._mime import _Mime
+from ._mime import _Mime, get_allure_mime
 from .web_framework import get_web_framework_strategy
 
 
@@ -205,7 +205,7 @@ class _Extras:
                     body = f.read()
                     f.close()
                 except Exception as error:
-                    error_msg = f"Error creating attachment from source {source}"
+                    error_msg = f"Error creating attachment from source: {source}"
                     utils.log_error(error_msg, error)
                     return Attachment(error=f"{error_msg}\n{error}")
         else:  # body is not None
@@ -316,24 +316,25 @@ class _Extras:
         link_multimedia = None
         link_source = None
         mime = attachment.mime if attachment else None
-        '''
+
         # Add extras to Allure report if allure-pytest plugin is being used.
         if self.fx_allure:
+            attachment_type = get_allure_mime(mime)
             comment_allure = BeautifulSoup(comment, 'html.parser').text if not escape_html else comment
             import allure
             if attachment is not None:
                 try:
                     if attachment.body is not None:
-                        allure.attach(attachment.body, name=comment_allure, attachment_type=mime)
+                        allure.attach(attachment.body, name=comment_allure, attachment_type=attachment_type)
                     elif attachment.source is not None:
                         allure.attach.file(attachment.source, name=comment_allure)
                     if websource is not None:
-                        allure.attach(websource, name="page source", attachment_type=allure.attachment_type.TEXT)
+                        allure.attach(websource, name="page source", attachment_type=attachment_type)
                 except Exception as err:
-                    allure.attach(str(err), name="Error adding attachment", attachment_type=allure.attachment_type.TEXT)
+                    allure.attach(str(err), name="Error adding attachment", attachment_type=attachment_type)
             else:  # Comment alone
                 allure.attach("", name=comment_allure, attachment_type=allure.attachment_type.TEXT)
-        '''
+
         # Add extras to pytest-html report if pytest-html plugin is being used.
         if self.fx_html:
             if comment in (None, '') and attachment is None:
@@ -371,7 +372,6 @@ class _Extras:
         Args:
             comment: The comment of the test step.
         """
-        # self.fx_screenshots = "all"
         if self.web_framework and self.web_framework.is_target_set():
             self.last_screenshot = True
             self.screenshot(
