@@ -108,7 +108,6 @@ class Attachment:
     ) -> Self:
         """
         Creates an attachment from a source file.
-        Meant to be called with files of mime type HTML, PDF or an unsupported mime type by pytest-html.
 
         Args:
             source: The filepath of the source.
@@ -148,7 +147,7 @@ class Attachment:
                 return Attachment(source=source, mime=mime, inner_html=inner_html)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
-        else:  # We should never come here
+        else:
             return Attachment(error=f"{error_msg}")
 
     def __repr__(self) -> str:

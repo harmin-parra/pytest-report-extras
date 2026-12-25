@@ -242,7 +242,6 @@ class _Extras:
                 except Exception as error:
                     utils.log_error("Error decoding image/video/audio base64 string:", error)
                     raise ValueError(f"Error decoding multimedia base64 string\n{error}")
-                    # return None
         else:
             data_b64 = data
 
@@ -264,7 +263,10 @@ class _Extras:
         Returns:
             The uri of the saved file.
         """
-        return utils.save_data_and_get_uri(self.fx_html, source, None, "sources")
+        if source is None:
+            return None
+        else:
+            return utils.save_data_and_get_uri(self.fx_html, source, None, "sources")
 
     def copy_multimedia_file(self, filepath: str, mime: _Mime) -> str:
         """

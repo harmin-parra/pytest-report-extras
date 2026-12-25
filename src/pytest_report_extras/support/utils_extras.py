@@ -59,8 +59,6 @@ def save_data_and_get_uri(
     Returns:
         The relative path to the HTML report folder of the created file.
     """
-    if data in (None, ''):
-        return
     if not isinstance(data, (str, bytes)):
         log_error(f"Error saving data of type '{type(data)}'")
         return
@@ -99,7 +97,6 @@ def copy_file_and_get_uri(
     Returns:
         The relative path to the HTML report folder of the saved file.
     """
-    if filepath in (None, ''): return None
     if extension is None:
         extension = get_file_extension(filepath)
     extension = 'attach' if extension in (None, '') else extension
