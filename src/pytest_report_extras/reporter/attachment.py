@@ -1,61 +1,57 @@
 import base64
 import csv
-import html
 import io
 import json
 import re
 import xml.dom.minidom as xdom
 import yaml
 from typing import Optional, Self
-from . import decorators
-from .support import utils_extras as utils
-from .support.utils_markdown import markdown_to_html
-from ._mime import _Mime as Mime
+from .. import decorators
+from .._mime import _Mime as Mime
+from ..support import utils_extras as utils
+from ..support.utils_markdown import markdown_to_html
 
 
 class Attachment:
     """
-    Class to represent attachments.
+    Class to represent attachments for pytest-html report.
     """
 
     def __init__(
         self,
-        body: Optional[str | dict | list[str] | bytes] = None,
-        source: Optional[str] = None,
+        body: Optional[str] = None,
         mime: Optional[Mime] = None,
+        multimedia_src: Optional[str] = None,
         inner_html: Optional[str] = None,
         iframe_src: Optional[str] = None,
-        error: str | Exception = None
+        error: Optional[str | Exception] = None
     ):
         """
         Args:
-            body: The content/body of the body.
-                Can be of type 'dict' for JSON mime type.
-                Can be of type 'list[str]' for uri-list mime type.
-                Can be of type 'bytes' for image mime type.
-            source: The filepath of the source.
+            body: The content of the attachment.
             mime: The mime type.
-            inner_html: The inner_html displaying the attachment in the pytest-html report.
+            multimedia_src: The src attribute for the img, video and audio tags.
+            inner_html: The inner_html displaying the attachment below the step comment.
                         Used for mime types: text/csv, text/uri-list and also for unsupported mime types.
-            iframe_src: The src attribute for the iframe tag displaying the attachment in the pytest-html report.
-                        Used for mime types: text/html, application/pdf
+            iframe_src: The src attribute for the iframe tag.
+                        Used for mime types: text/html, text/md and application/pdf
             error: The error when parsing the attachment.
         """
         self.body = body
-        self.source = source
-        self.mime = mime if error is None else Mime.TEXT
+        self.mime = mime
+        self.multimedia_src = multimedia_src
         self.inner_html = inner_html
         self.iframe_src = iframe_src
-        self.error = None if error is None else html.escape(str(error))
+        self.error = None if error is None else str(error)
 
     @classmethod
     def parse_body(
         cls,
-        body: str | dict | list[str] | bytes,
+        body,
         mime: Mime,
+        report_html: str,
         indent: int = 4,
-        csv_delimiter=',',
-        report=None
+        csv_delimiter=','
     ) -> Self:
         """
         Creates an attachment from a content/body.
@@ -66,9 +62,9 @@ class Attachment:
                 Can be of type 'list[str]' for uri-list mime type.
                 Can be of type 'bytes' for image mime type.
             mime: The mime type.
+            report_html: The folder of the pytest-html report.
             indent: The indent for XML, JSON and YAML attachments.
             csv_delimiter: The csv_delimiter for CSV documents.
-            report: The Extras report instance.
 
         Returns:
             An Attachment object representing the attachment.
@@ -76,86 +72,100 @@ class Attachment:
         if body in (None, ''):
             return cls(error="Attachment body is None or empty")
         if mime.is_image():
-            return _attachment_image(body, mime)
+            return parse_image_content(body, mime, report_html)
         if mime.is_video():
-            return _attachment_video(body, mime)
+            return parse_video_content(body, mime, report_html)
         if mime.is_audio():
-            return _attachment_audio(body, mime)
+            return parse_audio_content(body, mime, report_html)
         match mime:
             case Mime.JSON:
-                return _attachment_json(body, indent)
+                return parse_json_content(body, indent)
             case Mime.XML:
-                return _attachment_xml(body, indent)
+                return parse_xml_content(body, indent)
             case Mime.YAML:
-                return _attachment_yaml(body, indent)
+                return parse_yaml_content(body, indent)
             case Mime.CSV:
-                return _attachment_csv(body, delimiter=csv_delimiter)
+                return parse_csv_content(body, delimiter=csv_delimiter)
             case Mime.URI_LIST:
-                return _attachment_uri_list(body)
+                return parse_uri_list_content(body)
             case Mime.HTML:
-                return _attachment_html(body, report)
+                return parse_html_content(body, report_html)
             case Mime.MARKDOWN:
-                return _attachment_markdown(body, report)
+                return parse_markdown_content(body, report_html)
             case Mime.TEXT:
-                return _attachment_txt(body)
+                return parse_txt_content(body)
             case _:
-                return _attachment_txt(body)
+                return parse_txt_content(body)
 
     @classmethod
     def parse_source(
         cls,
         source: str,
         mime: Mime,
-        report
+        report_html: str
     ) -> Self:
         """
         Creates an attachment from a source file.
-        Meant to be used for files of mime type HTML, PDF or unsupported mime types by ptest-html.
 
         Args:
             source: The filepath of the source.
             mime: The mime type.
-            report (extras.Extras): The Extras report instance.
+            report_html: The folder of the pytest-html report.
 
         Returns:
             An Attachment object representing the attachment.
         """
         if source in (None, ''):
             return cls(error="Attachment source is None or empty")
-        if not report.fx_html:
-            return Attachment(source=source, mime=mime)
         error_msg = f"Error creating attachment from source: {source}"
         if mime in (Mime.HTML, Mime.PDF):
-            # Create embedded <iframe> content
             try:
                 iframe_src = utils.copy_file_and_get_uri(
-                    report.fx_html,
+                    report_html,
                     filepath=source,
                     extension="pdf" if mime == Mime.PDF else "html",
-                    folder="sources" if mime == Mime.HTML else "attachments"
+                    folder="attachments"
                 )
-                return Attachment(source=source, mime=mime, iframe_src=iframe_src)
+                return Attachment(mime=mime, iframe_src=iframe_src)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
-        else:  # not mime.is_supported():
+        elif mime.is_multimedia():
+            try:
+                link_multimedia = copy_multimedia_file(report_html, source, mime)
+                if mime != Mime.SVG:
+                    return Attachment(mime=mime, multimedia_src=link_multimedia)
+                else:
+                    body = utils.read_text_file(source)
+                    return Attachment.parse_body(body, mime, report_html)
+            except Exception as error:
+                return Attachment(error=f"{error_msg}\n{error}")
+        elif mime.is_supported():
+            try:
+                body = utils.read_text_file(source)
+                return Attachment.parse_body(body, mime, report_html)
+            except Exception as error:
+                utils.log_error(error_msg, error)
+                return Attachment(error=f"{error_msg}\n{error}")
+        else:
             # Build download link for files with unsupported mime types
             extension = utils.get_file_extension(source)
             if not extension:
                 extension = mime.extension
             try:
                 inner_html = decorators.decorate_uri(
-                    utils.copy_file_and_get_uri(report.fx_html, source, extension, "attachments")
+                    utils.copy_file_and_get_uri(report_html, source, extension, "attachments")
                 )
-                return Attachment(source=source, mime=mime, inner_html=inner_html)
+                return Attachment(mime=mime, inner_html=inner_html)
             except OSError as error:
                 return Attachment(error=f"{error_msg}\n{error}")
 
     def __repr__(self) -> str:
-        if isinstance(self.body, bytes):
-            body_str = base64.b64encode(self.body).decode()
-        else:
-            body_str = self.body
-        if self.body is not None:
+        body_str = ""
+        if self.body:
+            if isinstance(self.body, bytes):
+                body_str = base64.b64encode(self.body).decode()
+            else:
+                body_str = self.body
             body_str = repr(body_str) if len(repr(body_str)) < 50 else repr(body_str)[:50] + "....'"
         inner_str = None
         if self.inner_html is not None:
@@ -172,8 +182,6 @@ class Attachment:
         parts = []
         if body_str is not None:
             parts.append(f"body: {body_str}")
-        if self.source is not None:
-            parts.append(f"source: {repr(self.source)}")
         if self.mime is not None:
             parts.append(f"mime: {repr(self.mime)}")
         if iframe_str is not None:
@@ -185,7 +193,18 @@ class Attachment:
         return "{" + ", ".join(parts) + "}"
 
 
-def _attachment_json(body: str | dict, indent: int = 4) -> Attachment:
+def parse_txt_content(body: str) -> Attachment:
+    """
+    Returns an attachment object holding a string.
+    """
+    if not isinstance(body, str):
+        error_msg = f"Error parsing text body of type {type(body)}"
+        utils.log_error(error_msg)
+        return Attachment(error=error_msg)
+    return Attachment(body=body, mime=Mime.TEXT)
+
+
+def parse_json_content(body: str | dict, indent: int = 4) -> Attachment:
     """
     Returns an attachment object with a string holding a JSON document.
     """
@@ -201,7 +220,7 @@ def _attachment_json(body: str | dict, indent: int = 4) -> Attachment:
         return Attachment(body=str(body), mime=Mime.TEXT, error=f"Error formatting JSON:\n{error}")
 
 
-def _attachment_xml(body: str, indent: int = 4) -> Attachment:
+def parse_xml_content(body: str, indent: int = 4) -> Attachment:
     """
     Returns an attachment object with a string holding an XML document.
     """
@@ -219,7 +238,7 @@ def _attachment_xml(body: str, indent: int = 4) -> Attachment:
         return Attachment(body=str(body), mime=Mime.TEXT, error=f"Error formatting XML:\n{error}")
 
 
-def _attachment_yaml(body: str, indent: int = 4) -> Attachment:
+def parse_yaml_content(body: str, indent: int = 4) -> Attachment:
     """
     Returns an attachment object with a string holding a YAML document.
     """
@@ -235,18 +254,7 @@ def _attachment_yaml(body: str, indent: int = 4) -> Attachment:
         return Attachment(body=str(body), mime=Mime.TEXT, error=f"Error formatting YAML:\n{error}")
 
 
-def _attachment_txt(body: str) -> Attachment:
-    """
-    Returns an attachment object with a plain/body string.
-    """
-    if not isinstance(body, str):
-        error_msg = f"Error parsing text body of type {type(body)}"
-        utils.log_error(error_msg)
-        return Attachment(error=error_msg)
-    return Attachment(body=body, mime=Mime.TEXT)
-
-
-def _attachment_csv(body: str, delimiter=',') -> Attachment:
+def parse_csv_content(body: str, delimiter=',') -> Attachment:
     """
     Returns an attachment object with a string holding a CVS document.
     """
@@ -267,13 +275,13 @@ def _attachment_csv(body: str, delimiter=',') -> Attachment:
                     inner_html += f"<td>{cell}</td>"
             inner_html += "</tr>"
         inner_html += "</table>"
-        return Attachment(body=body, mime=Mime.CSV, inner_html=inner_html)
+        return Attachment(mime=Mime.CSV, inner_html=inner_html)
     except Exception as error:
         utils.log_error("Error formatting CSV:", error)
         return Attachment(body=str(body), mime=Mime.TEXT, error=f"Error formatting CSV:\n{error}")
 
 
-def _attachment_uri_list(body: str | list[str]) -> Attachment:
+def parse_uri_list_content(body: str | list[str]) -> Attachment:
     """
     Returns an attachment object with an uri list.
     """
@@ -284,16 +292,17 @@ def _attachment_uri_list(body: str | list[str]) -> Attachment:
     try:
         uri_list = body.split('\n') if isinstance(body, str) else body
         inner_html = decorators.decorate_uri_list(uri_list)
-        return Attachment(body=body, mime=Mime.URI_LIST, inner_html=inner_html)
+        return Attachment(mime=Mime.URI_LIST, inner_html=inner_html)
     except Exception as error:
         utils.log_error("Error parsing uri list:", error)
         return Attachment(error=f"Error parsing uri list.\n{error}")
 
 
-def _attachment_image(body: bytes | str, mime: Mime) -> Attachment:
+def parse_image_content(body: bytes | str, mime: Mime, report_html: str) -> Attachment:
     """
     Returns an attachment representing an image.
     """
+    link_multimedia = None
     if not isinstance(body, (str, bytes)):
         error_msg = f"Error parsing image body of type {type(body)}"
         utils.log_error(error_msg)
@@ -307,16 +316,20 @@ def _attachment_image(body: bytes | str, mime: Mime) -> Attachment:
             error_msg = f"Error parsing SVG image body.\nThe body is not a valid XML document."
             utils.log_error(error_msg)
             return Attachment(error=error_msg)
-    elif isinstance(body, str):
-        try:
-            body = base64.b64decode(body)
-        except Exception as error:
-            utils.log_error("Error parsing image bytes:", error)
-            return Attachment(error=f"Error parsing image bytes.\n{error}")
-    return Attachment(body=body, mime=mime)
+        link_multimedia = save_multimedia_data(report_html, body, mime)
+        return Attachment(inner_html=body, multimedia_src=link_multimedia, mime=mime)
+    else:
+        if isinstance(body, str):
+            try:
+                body = base64.b64decode(body)
+            except Exception as error:
+                utils.log_error("Error parsing image bytes:", error)
+                return Attachment(error=f"Error parsing image bytes:\n{error}")
+        link_multimedia = save_multimedia_data(report_html, body, mime)
+        return Attachment(multimedia_src=link_multimedia, mime=mime)
 
 
-def _attachment_video(body: bytes | str, mime: Mime) -> Attachment:
+def parse_video_content(body: bytes | str, mime: Mime, report_html: str) -> Attachment:
     """
     Returns an attachment object with bytes representing a video.
     """
@@ -329,11 +342,12 @@ def _attachment_video(body: bytes | str, mime: Mime) -> Attachment:
             body = base64.b64decode(body)
         except Exception as error:
             utils.log_error("Error parsing video bytes:", error)
-            return Attachment(error=f"Error parsing video bytes.\n{error}")
-    return Attachment(body=body, mime=mime)
+            return Attachment(error=f"Error parsing video bytes:\n{error}")
+    link_multimedia = save_multimedia_data(report_html, body, mime)
+    return Attachment(multimedia_src=link_multimedia, mime=mime)
 
 
-def _attachment_audio(body: bytes | str, mime: Mime) -> Attachment:
+def parse_audio_content(body: bytes | str, mime: Mime, report_html: str) -> Attachment:
     """
     Returns an attachment object with bytes representing an audio.
     """
@@ -346,11 +360,12 @@ def _attachment_audio(body: bytes | str, mime: Mime) -> Attachment:
             body = base64.b64decode(body)
         except Exception as error:
             utils.log_error("Error parsing audio bytes:", error)
-            return Attachment(error=f"Error parsing audio bytes.\n{error}")
-    return Attachment(body=body, mime=mime)
+            return Attachment(error=f"Error parsing audio bytes:\n{error}")
+    link_multimedia = save_multimedia_data(report_html, body, mime)
+    return Attachment(multimedia_src=link_multimedia, mime=mime)
 
 
-def _attachment_html(body: str, report) -> Attachment:
+def parse_html_content(body: str, report_html: str) -> Attachment:
     """
     Returns an attachment object representing an HTML document.
     """
@@ -359,27 +374,77 @@ def _attachment_html(body: str, report) -> Attachment:
         utils.log_error(error_msg)
         return Attachment(error=error_msg)
     iframe_src = None
-    if report.fx_html:
-        try:
-            iframe_src = utils.save_data_and_get_uri(report.fx_html, body, "html", "sources")
-        except OSError as error:
-            return Attachment(error=f"Error saving HTML attachment.\n{error}")
-    return Attachment(body=body, mime=Mime.HTML, iframe_src=iframe_src)
+    try:
+        iframe_src = utils.save_data_and_get_uri(report_html, body, "html", "attachments")
+        return Attachment(mime=Mime.HTML, iframe_src=iframe_src)
+    except OSError as error:
+        return Attachment(error=f"Error saving HTML attachment:\n{error}")
 
 
-def _attachment_markdown(body: str, report) -> Attachment:
+def parse_markdown_content(body: str, report_html: str) -> Attachment:
     """
-    Returns an attachment object representing a MARKDOWN document.
+    Returns an attachment object representing a markdown document.
     """
     if not isinstance(body, str):
-        error_msg = f"Error parsing MARKDOWN body of type {type(body)}"
+        error_msg = f"Error parsing MD body of type {type(body)}"
         utils.log_error(error_msg)
         return Attachment(error=error_msg)
     iframe_src = None
-    if report.fx_html:
-        try:
-            markdown_html = markdown_to_html(body)
-            iframe_src = utils.save_data_and_get_uri(report.fx_html, markdown_html, "html", "sources")
-        except Exception as error:
-            return Attachment(error=f"Error saving MARKDOWN attachment.\n{error}")
-    return Attachment(body=body, mime=Mime.HTML, iframe_src=iframe_src)
+    try:
+        markdown_html = markdown_to_html(body)
+        iframe_src = utils.save_data_and_get_uri(report_html, markdown_html, "html", "attachments")
+        return Attachment(mime=Mime.HTML, iframe_src=iframe_src)
+    except Exception as error:
+        return Attachment(error=f"Error saving markdown attachment:\n{error}")
+
+
+def save_multimedia_data(report_html: str, data: Optional[bytes | str], mime: Mime) -> Optional[str]:
+    """
+    Saves multimedia data and returns the filepath relative to the <report_html> folder.
+    Images are saved in <report_html>/images folder.
+    Videos are saved in <report_html>/videos folder.
+    Audios are saved in <report_html>/audio folder.
+
+    Args:
+        report_html: The root folder of the pytest-html report.
+        data (bytes | str): The data as bytes or base64 string.
+        mime (Mime): The mime type of the data.
+
+    Returns:
+        The uri of the saved file.
+    """
+    if not isinstance(data, (str, bytes)):
+        utils.log_error(f"Error saving multimedia body of type {type(data)}")
+        raise ValueError(f"Error saving multimedia body of type {type(data)}")
+
+    extension = mime.extension
+    if mime.is_video():
+        return utils.save_data_and_get_uri(report_html, data, extension, "videos")
+    if mime.is_audio():
+        return utils.save_data_and_get_uri(report_html, data, extension, "audio")
+    if mime.is_image():
+        return utils.save_data_and_get_uri(report_html, data, extension, "images")
+
+
+def copy_multimedia_file(report_html: str, filepath: str, mime: Mime) -> str:
+    """
+    Copies a multimedia file and returns the filepath relative to the <report_html> folder.
+    Image are copied into <report_html>/images folder.
+    Video are copied into <report_html>/videos folder.
+    Audio are copied into <report_html>/audio folder.
+
+    Args:
+        report_html: The root folder of the pytest-html report.
+        filepath: The filepath of the file to copy.
+        mime: The mime type of the file
+
+    Returns:
+        The uri of the file copy.
+    """
+    extension = mime.extension
+    if mime.is_video():
+        return utils.copy_file_and_get_uri(report_html, filepath, extension, "videos")
+    if mime.is_audio():
+        return utils.copy_file_and_get_uri(report_html, filepath, extension, "audio")
+    if mime.is_image():
+        return utils.copy_file_and_get_uri(report_html, filepath, extension, "images")

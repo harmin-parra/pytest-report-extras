@@ -37,7 +37,7 @@ def check_lists_length(fx_extras) -> bool:
     """
     message = (
                "The 'report' fixture is in an invalid state.\n"
-               "'multimedia', 'comments', 'sources', and 'attachments' lists don't have the same length.\n"
+               "'comments' and 'attachments' lists don't have the same length.\n"
                "Steps won't be logged for this test in pytest-html report.\n"
     )
     if not (fx_extras.check_internal_state()):
@@ -53,14 +53,11 @@ def create_assets(folder: Optional[str]) -> None:
         return
     # Create sub-folders
     try:
-        # Create attachments folder
-        shutil.rmtree(f"{folder}{os.sep}attachments", ignore_errors=True)
-        pathlib.Path(f"{folder}{os.sep}attachments").mkdir(parents=True)
         # Get error image file
         resources_path = pathlib.Path(__file__).parent.parent.joinpath("resources")
         error_img = pathlib.Path(resources_path, "error.png")
-        # Create other folders
-        for subfolder in ("images", "sources", "videos", "audio"):
+        # Create sub folders
+        for subfolder in ("images", "attachments", "videos", "audio"):
             shutil.rmtree(f"{folder}{os.sep}{subfolder}", ignore_errors=True)
             pathlib.Path(f"{folder}{os.sep}{subfolder}").mkdir(parents=True)
         # Copy error.png to images folder
@@ -92,7 +89,7 @@ def delete_empty_subfolders(folder: Optional[str]) -> None:
     if folder is None:
         return
     try:
-        for subfolder in ("sources", "videos", "audio", "attachments"):
+        for subfolder in ("videos", "audio", "attachments"):
             if (
                 os.path.exists(f"{folder}{os.sep}{subfolder}") and
                 os.path.isdir(f"{folder}{os.sep}{subfolder}") and

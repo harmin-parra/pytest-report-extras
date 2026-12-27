@@ -249,8 +249,6 @@ def pytest_runtest_makereport(item, call):
             for i in range(len(fx_report.comments)):
                 steps += decorators.get_step_row(
                     fx_report.comments[i],
-                    fx_report.multimedia[i],
-                    fx_report.sources[i],
                     fx_report.attachments[i],
                 )
 
@@ -261,12 +259,10 @@ def pytest_runtest_makereport(item, call):
                 last_step_added = fx_report.add_last_screenshot("Last screenshot")
             except Exception:
                 last_step_added = True
-                fx_report.attach("Error gathering last screenshot", None, None, None)
+                fx_report.comment("Error gathering last screenshot")
             if executing_pytest_html and last_step_added:
                 steps += decorators.get_step_row(
                     fx_report.comments[-1],
-                    fx_report.multimedia[-1],
-                    fx_report.sources[-1],
                     fx_report.attachments[-1],
                 )
 
@@ -284,12 +280,10 @@ def pytest_runtest_makereport(item, call):
                 last_step_added = fx_report.add_last_screenshot("Last screenshot" + comment_end)
             except Exception:
                 last_step_added = True
-                fx_report.attach("Error gathering last screenshot" + comment_end, None, None, None)
+                fx_report.comment("Error gathering last screenshot" + comment_end)
             if executing_pytest_html and last_step_added:
                 steps += decorators.get_step_row(
                     fx_report.comments[-1],
-                    fx_report.multimedia[-1],
-                    fx_report.sources[-1],
                     fx_report.attachments[-1],
                     f"extras_color_{status}"
                 )

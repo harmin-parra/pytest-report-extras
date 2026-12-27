@@ -156,8 +156,6 @@ def get_execution_row() -> str:
 
 def get_step_row(
     comment: str,
-    multimedia: str,
-    source: str,
     attachment,
     clazz_color: Optional[str] = None
 ) -> str:
@@ -166,8 +164,6 @@ def get_step_row(
 
     Args:
         comment: The comment of the test step.
-        multimedia: The image, video or audio anchor element.
-        source: The page source anchor element.
         attachment (Attachment): The attachment.
         clazz_color: The CSS class to apply to the comment table cell (<td> tag).
 
@@ -175,42 +171,34 @@ def get_step_row(
         str: The <tr> element.
     """
     clazz_comment = f"extras_comment {clazz_color}" if clazz_color else "extras_comment"
-    if comment is None:
-        comment = ""
-    if multimedia is not None:
-        comment = decorate_comment(comment, clazz_comment)
-        if attachment is not None and attachment.mime is not None:
-            if attachment.mime == Mime.SVG:
-                multimedia = decorate_image_svg(multimedia, attachment.body)
-            elif attachment.mime.is_video():
-                multimedia = decorate_video(multimedia, attachment.mime.mime_type)
-            elif attachment.mime.is_audio():
-                multimedia = decorate_audio(multimedia, attachment.mime.mime_type)
-            else:  # mime.is_image()
-                multimedia = decorate_image(multimedia)
-        if source is not None:
-            source = decorate_page_source(source)
-            return (
-                f'<tr>'
-                f'<td>{comment}</td>'
-                f'<td class="extras_td_multimedia"><div>{multimedia}<br>{source}</div></td>'
-                '</tr>'
-            )
-        else:
-            return (
-                f'<tr>'
-                f'<td>{comment}</td>'
-                f'<td class="extras_td_multimedia"><div>{multimedia}</div></td>'
-                '</tr>'
-            )
-    else:
-        comment = decorate_comment(comment, clazz_comment)
-        comment += decorate_attachment(attachment)
+    comment = decorate_comment(comment, clazz_comment)
+    if (
+        attachment is not None and
+        attachment.mime is not None and
+        attachment.mime.is_multimedia()
+    ):
+        if attachment.mime == Mime.SVG:
+            multimedia = decorate_image_svg(attachment.multimedia_src, attachment.inner_html)
+        elif attachment.mime.is_video():
+            multimedia = decorate_video(attachment.multimedia_src, attachment.mime.mime_type)
+        elif attachment.mime.is_audio():
+            multimedia = decorate_audio(attachment.multimedia_src, attachment.mime.mime_type)
+        else:  # mime.is_image()
+            multimedia = decorate_image(attachment.multimedia_src)
         return (
             f'<tr>'
-            f'<td colspan="2">{comment}</td>'
+            f'<td>{comment}</td>'
+            f'<td class="extras_td_multimedia"><div>{multimedia}</div></td>'
             '</tr>'
         )
+
+    comment = decorate_comment(comment, clazz_comment)
+    comment += decorate_attachment(attachment)
+    return (
+        f'<tr>'
+        f'<td colspan="2">{comment}</td>'
+        '</tr>'
+    )
 
 
 def get_reason_msg(
@@ -302,6 +290,8 @@ def decorate_comment(comment: str, clazz: str) -> str:
     Returns:
         The <span> element decorated with the CSS class.
     """
+    if comment in (None, ''):
+        return ""
     return f'<span class="{clazz}">{comment}</span>'
 
 
@@ -314,12 +304,6 @@ def decorate_image(uri: str) -> str:
 def decorate_image_svg(uri: Optional[str], inner_html: Optional[str]) -> str:
     """ Applies CSS class to an SVG element. """
     return f'<a href="{uri}" target="_blank" rel="noopener noreferrer">{inner_html}</a>'
-
-
-def decorate_page_source(filename: str) -> str:
-    """ Applies CSS class to a page source anchor element. """
-    clazz = "extras_page_src"
-    return f'<a href="{filename}" target="_blank" rel="noopener noreferrer" class="{clazz}">[page source]</a>'
 
 
 def decorate_uri(uri: str) -> str:
@@ -374,7 +358,7 @@ def decorate_attachment(attachment) -> str:
         return ""
 
     if attachment.error not in (None, ''):
-        attachment.error = f'<span class="extras_attachment_error">{attachment.error}</span>'
+        attachment.error = f'<span class="extras_attachment_error">{utils.escape_html(attachment.error)}</span>'
     else:
         attachment.error = ""
     if attachment.body is None:

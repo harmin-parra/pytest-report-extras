@@ -45,8 +45,7 @@ class Extras:
         comment: str,
         target=None,
         full_page: bool = True,
-        escape_html: bool = True,
-        page_source: bool = False
+        escape_html: bool = True
     ) -> None:
         """
         Adds a step with a screenshot to the report.
@@ -56,12 +55,11 @@ class Extras:
             target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
             full_page: Whether to take a full-page screenshot.
             escape_html: Whether to escape HTML characters in the comment.
-            page_source: Whether to include the webpage source.
 
         Raises:
             Exception: If the screenshot action raises an exception and self.last_screenshot = True.
         """
-        self._extras.screenshot(comment, target, full_page, escape_html, page_source)
+        self._extras.screenshot(comment, target, full_page, escape_html)
 
     def attach(
         self,

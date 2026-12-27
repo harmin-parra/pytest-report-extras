@@ -22,8 +22,7 @@ class WebFramework(Protocol):
     def get_screenshot(
         self,
         target,
-        full_page: bool = True,
-        page_source: bool = False,
+        full_page: bool = True
     ) -> tuple[bytes, Optional[str]]:
         """
         Returns the screenshot in PNG format as bytes and the webpage source.
@@ -31,10 +30,8 @@ class WebFramework(Protocol):
         Args:
             target (WebDriver | WebElement | Page | Locator): The target of the screenshot.
             full_page: Whether to take a full-page screenshot if the target is an instance of WebDriver or Page.
-            page_source: Whether to gather the webpage source.
 
         Returns:
-            bytes: The image as bytes
-            str: The webpage source if page_source is True.
+            bytes: The image as bytes.
         """
-        pass
+        raise NotImplementedError("Method to be implemented by sub classes.")

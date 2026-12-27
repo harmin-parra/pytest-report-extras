@@ -19,7 +19,7 @@ error_screenshot = f"images{os.sep}error.png"
 def escape_html(text: Optional[str], quote=False) -> Optional[str]:
     """ Escapes HTML characters in a text. """
     if text is None:
-        return ''
+        return None
     return html.escape(str(text), quote)
 
 
@@ -39,6 +39,13 @@ def get_file_extension(filename: str) -> Optional[str]:
     return ext if ext != '' else None
 
 
+def read_text_file(filename: str) -> str:
+    f = open(filename, 'r')
+    body = f.read()
+    f.close()
+    return body
+
+
 #
 # Persistence functions
 #
@@ -46,7 +53,7 @@ def save_data_and_get_uri(
     report_html: str,
     data: str | bytes,
     extension: Optional[str],
-    folder: Literal["attachments", "images", "sources", "videos", "audio"]
+    folder: Literal["attachments", "images", "videos", "audio"]
 ) -> Optional[str]:
     """
     Saves data (as a string or bytes) in the given HTML report subfolder.

@@ -9,8 +9,7 @@ class SeleniumStrategy(WebFramework):
     def get_screenshot(
         self,
         target,
-        full_page: bool = True,
-        page_source: bool = False,
+        full_page: bool = True
     ) -> tuple[bytes, Optional[str]]:
         """
         Returns the screenshot in PNG format as bytes and the webpage source.
@@ -18,11 +17,9 @@ class SeleniumStrategy(WebFramework):
         Args:
             target (WebDriver | WebElement): The target of the screenshot.
             full_page: Whether to take a full-page screenshot if the target is an instance of WebDriver.
-            page_source: Whether to gather the webpage source.
 
         Returns:
-            bytes: The image as bytes
-            str: The webpage source if page_source is True.
+            bytes: The image as bytes.
         """
         from selenium.webdriver.chrome.webdriver import WebDriver as WebDriver_Chrome
         from selenium.webdriver.chromium.webdriver import ChromiumDriver as WebDriver_Chromium
@@ -30,7 +27,6 @@ class SeleniumStrategy(WebFramework):
         from selenium.webdriver.remote.webelement import WebElement
 
         image = None
-        source = None
 
         if isinstance(target, WebElement):
             image = target.screenshot_as_png
@@ -47,11 +43,7 @@ class SeleniumStrategy(WebFramework):
                             image = target.get_screenshot_as_png()
             else:
                 image = target.get_screenshot_as_png()
-
-            if page_source:
-                source = target.page_source
-
-        return image, source
+        return image
 
 
 def _get_full_page_screenshot_chromium(driver) -> bytes:
