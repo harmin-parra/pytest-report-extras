@@ -21,7 +21,7 @@ Changes
 -------
 
 - ``extras_sources`` option has been removed.
-- Internal architectural changes to improve software code quality and maintenability. 
+- Internal architectural improvements. 
 
 
 1.3.9

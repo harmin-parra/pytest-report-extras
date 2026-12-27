@@ -9,7 +9,6 @@ The plugin requires Python version 3.11 or higher.
 The following modules are automatically installed:
 
 * ``pytest >= 8.4.0``
-* ``beautifulsoup4 >= 4.13.0``
 * ``markdown >= 3.11.4``
 * ``pyyaml >= 6.0.2``
 * ``pygments >= 2.20'``
