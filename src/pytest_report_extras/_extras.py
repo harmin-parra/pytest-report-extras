@@ -146,6 +146,10 @@ class _Extras:
         if body is None and source is None and comment in (None, ''):
             utils.log_error("Empty test step will be ignored.")
             return
+        if body is None and source is None:
+            self.comment(comment)
+            utils.log_error("Attachment body and source are None.")
+            return
         if body is not None and source is not None:
             utils.log_error("Attachment body and source cannot be simultaneously set")
             return
