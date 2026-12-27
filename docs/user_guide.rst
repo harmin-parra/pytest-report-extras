@@ -141,8 +141,7 @@ report.screenshot
   screenshot(
       comment: str,
       target: WebDriver | WebElement | Page | Locator = None,
-      full_page: bool = True,
-      escape_html: bool = True
+      full_page: bool = True
   )
 
 Add a step with screenshot.
@@ -158,7 +157,6 @@ PARAMETERS:
   * ``Page`` or ``Locator`` when using Playwright.
 
 * **full_page**: Whether to take a full page screenshot.
-* **escape_html**: Whether to escape HTML characters in the comment.
 
 report.attach
 ~~~~~~~~~~~~~
