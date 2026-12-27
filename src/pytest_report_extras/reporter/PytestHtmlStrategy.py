@@ -61,6 +61,6 @@ class PytestHtmlReporter(Reporter):
         if body is not None:
             attachment = Attachment.parse_body(body, mime, self.owner.fx_html, self.owner.fx_indent, csv_delimiter)
         else:
-            attachment = Attachment.parse_source(source, mime, self.owner.fx_html)
+            attachment = Attachment.parse_source(source, mime, self.owner.fx_html, self.owner.fx_indent)
         self.owner.comments.append(comment)
         self.owner.attachments.append(attachment)

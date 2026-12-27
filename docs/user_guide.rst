@@ -36,6 +36,8 @@ The indent to use for attachments.
 
 Accepted values: any positive integer.
 
+*This option applies only to the pytest-html report.*
+
 .. confval:: extras_issue_link_pattern
 
    TYPE: ``str``

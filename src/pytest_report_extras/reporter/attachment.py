@@ -102,7 +102,8 @@ class Attachment:
         cls,
         source: str,
         mime: Mime,
-        report_html: str
+        report_html: str,
+        indent: int = 4
     ) -> Self:
         """
         Creates an attachment from a source file.
@@ -111,6 +112,7 @@ class Attachment:
             source: The filepath of the source.
             mime: The mime type.
             report_html: The folder of the pytest-html report.
+            indent: The indent for XML, JSON and YAML attachments.
 
         Returns:
             An Attachment object representing the attachment.
@@ -142,7 +144,7 @@ class Attachment:
         elif mime.is_supported():
             try:
                 body = utils.read_text_file(source)
-                return Attachment.parse_body(body, mime, report_html)
+                return Attachment.parse_body(body, mime, report_html, indent)
             except Exception as error:
                 utils.log_error(error_msg, error)
                 return Attachment(error=f"{error_msg}\n{error}")

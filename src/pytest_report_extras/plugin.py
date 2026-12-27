@@ -188,9 +188,8 @@ def pytest_runtest_makereport(item, call):
     report = outcome.get_result()
     extras = getattr(report, "extras", [])
 
-    # Add links in decorators
+    # Get links
     links = markers.get_all_markers_links(item, fx_issue_link_pattern, fx_tms_link_pattern)
-    markers.add_links(item, extras, links, fx_html, fx_allure, fx_links_column)
 
     # Whether pytest-html is being used
     executing_pytest_html = fx_html is not None and pytest_html is not None
@@ -205,6 +204,8 @@ def pytest_runtest_makereport(item, call):
             status = Status.ERROR
         else:  # report.skipped
             status = Status.SKIPPED
+        # Add links
+        markers.add_links(item, extras, links, fx_html, fx_allure, fx_links_column)
         header = decorators.get_header_rows(item, call, report, links, status, fx_exception_verbosity)
         extras.append(pytest_html.extras.html(f'<table class="extras_header">{header}</table>'))
 
@@ -228,6 +229,9 @@ def pytest_runtest_makereport(item, call):
             # Let's manually instantiate the 'report' fixture
             _fx_report: Extras = Extras("none", 4, None, None)
         fx_report: _Extras = _fx_report._extras
+
+        # Add links
+        markers.add_links(item, extras, links, fx_html, fx_allure, fx_links_column)
 
         # Set test status variables
         status = _calculate_status(report)
