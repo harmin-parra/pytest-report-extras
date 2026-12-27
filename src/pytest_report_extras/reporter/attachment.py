@@ -160,7 +160,7 @@ class Attachment:
                 return Attachment(error=f"{error_msg}\n{error}")
 
     def __repr__(self) -> str:
-        body_str = ""
+        body_str = None
         if self.body:
             if isinstance(self.body, bytes):
                 body_str = base64.b64encode(self.body).decode()

@@ -30,8 +30,6 @@ class _Extras:
             report_allure: The Allure report folder.
         """
         self.comments: list[Optional[str]] = []
-        #self.multimedia: list[Optional[str]] = []
-        #self.sources: list[Optional[str]] = []
         self.attachments: list[Optional[Attachment]] = []
         self.target = None
         self.web_framework: Optional[WebFramework] = None
@@ -44,8 +42,6 @@ class _Extras:
         self.reporters = get_report_strategies(self)
 
     def __repr__(self) -> str:
-        #source_list = self.sources if any(x is not None for x in self.sources) else []
-        #multimedia_list = self.multimedia if any(x is not None for x in self.multimedia) else []
         attachment_list = self.attachments if any(x is not None for x in self.attachments) else []
         if not self.check_internal_state():
             print("Incoherent list lengths", file=sys.stderr)
