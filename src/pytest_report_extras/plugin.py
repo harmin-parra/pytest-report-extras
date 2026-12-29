@@ -211,12 +211,12 @@ def pytest_runtest_makereport(item, call):
 
     # If pytest-soft-assert is being used, get the 'soft-assert' fixture and update test result status
     if (
-        call.when == "call" and
+        report.when == "call" and
         "soft_assert" in item.fixturenames and
         item.config.pluginmanager.has_plugin("pytest_soft_assert")
     ):
         pytest_soft_assert = item.config.pluginmanager.get_plugin("pytest_soft_assert")
-        report = pytest_soft_assert.update_test_status(report, item, call)
+        report, call = pytest_soft_assert.update_test_status(report, item, call)
 
     # Add extras for test execution
     if report.when == "call":

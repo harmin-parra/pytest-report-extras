@@ -119,7 +119,7 @@ span.error,
 .visibility_parameters { }
 
 .visibility_links {
-    visibility: collapse;
+    visibility: visible;
 }
 
 .visibility_links a {

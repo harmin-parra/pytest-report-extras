@@ -490,6 +490,10 @@ Sample CSS file
       margin-left: 0px;
   }
 
+  .visibility_links {
+      visibility: visible;
+  }
+
   .visibility_links a {
       text-decoration: none;
       color: darkslategrey;

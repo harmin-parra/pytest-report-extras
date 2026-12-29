@@ -36,7 +36,7 @@ def get_header_rows(
         get_status_row(call, report, status) +
         get_description_row(item) +
         get_parameters_row(item) +
-        get_exception_row(call, report, verbosity) +
+        get_exception_row(call, verbosity) +
         get_links_row(links)
     )
 
@@ -111,13 +111,12 @@ def get_parameters_row(item: pytest.Item) -> str:
 
 def get_exception_row(
     call: pytest.CallInfo,
-    report: pytest.TestReport,
     verbosity: Literal['short', 'long'] = 'long'
 ) -> str:
     """ HTML table row for the test execution exception(s). """
     row = ""
     exception1 = decorate_exception(call.excinfo, verbosity)
-    exception2 = decorate_exception(getattr(report, "softexcinfo", None), verbosity)
+    exception2 = decorate_exception(getattr(call, "softexcinfo", None), verbosity)
 
     if exception1 != '' or exception2 != '':
         row = (
